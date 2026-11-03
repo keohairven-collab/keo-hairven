@@ -134,26 +134,51 @@ export function AdminProductEditor({ initialProduct, initialMedia, starterFallba
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(creating ? current : { ...current, expectedRevision: revision }),
       });
-      const data = await response.json().catch(() => ({})) as { id?: string; revision?: number; message?: string; fieldErrors?: Record<string,string>; code?: string };
+      const data = await response.json().catch(() => ({})) as { id?: string; revision?: number; sku?: string; variants?: AdminProductVariant[]; message?: string; fieldErrors?: Record<string,string>; code?: string };
       if (!response.ok) {
         if (response.status === 409) setSaveState("conflict"); else setSaveState("error");
         setFeedback(data.message || "The draft could not be saved."); setFieldErrors(data.fieldErrors || {}); return null;
       }
       const nextId = data.id || recordId; const nextRevision = data.revision || revision;
-      setRecordId(nextId); setRevision(nextRevision); if (creating) setStatus("draft"); setDirty(false); setSaveState("saved"); setFeedback("Saved just now.");
+      setRecordId(nextId); setRevision(nextRevision);
+      if (typeof data.sku === "string") setSku(data.sku);
+      if (Array.isArray(data.variants)) setVariants(data.variants);
+      if (creating) setStatus("draft"); setDirty(false); setSaveState("saved"); setFeedback("Saved just now.");
       if (creating && nextId) router.replace(`/admin/products/${nextId}`);
       return { id: nextId, revision: nextRevision };
     } catch { setSaveState("error"); setFeedback("The draft could not be saved. Check your connection and try again."); return null; }
   }
 
   async function publishProduct() {
+    if (saveState === "saving") return;
     const saved = dirty || !recordId ? await saveDraft() : { id: recordId, revision };
     if (!saved?.id) return;
-    setFeedback("Publishing…"); setFieldErrors({});
-    const response = await adminFetch(`/api/admin/products/${saved.id}/publish`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ expectedRevision: saved.revision }) });
-    const data = await response.json().catch(() => ({})) as { revision?: number; message?: string; fieldErrors?: Record<string,string>; slug?: string };
-    if (!response.ok) { setFeedback(data.message || "The product could not be published."); setFieldErrors(data.fieldErrors || {}); return; }
-    setRevision(data.revision || saved.revision + 1); setStatus("published"); setSaveState("saved"); setFeedback("Product published. View it on your website."); setDirty(false);
+    setSaveState("saving"); setFeedback("Publishing…"); setFieldErrors({});
+    try {
+      const response = await adminFetch(`/api/admin/products/${saved.id}/publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expectedRevision: saved.revision }),
+      });
+      const data = await response.json().catch(() => ({})) as {
+        revision?: number; sku?: string; variants?: AdminProductVariant[];
+        message?: string; fieldErrors?: Record<string,string>; slug?: string;
+      };
+      if (!response.ok) {
+        setSaveState(response.status === 409 ? "conflict" : "error");
+        setFeedback(data.message || "The product could not be published.");
+        setFieldErrors(data.fieldErrors || {});
+        return;
+      }
+      setRevision(data.revision || saved.revision + 1);
+      if (typeof data.sku === "string") setSku(data.sku);
+      if (Array.isArray(data.variants)) setVariants(data.variants);
+      setStatus("published"); setSaveState("saved");
+      setFeedback("Product published. View it on your website."); setDirty(false);
+    } catch {
+      setSaveState("error");
+      setFeedback("Publishing could not complete. Check your connection and retry.");
+    }
   }
 
   function updatePrimaryAlt(value: string) {
@@ -198,7 +223,7 @@ export function AdminProductEditor({ initialProduct, initialMedia, starterFallba
 
   const onFileChange = (event: ChangeEvent<HTMLInputElement>) => { const file = event.target.files?.[0]; if (file) void uploadFile(file); event.target.value = ""; };
 
-  const addVariant = () => { setVariants((current) => [...current, { id:randomVariantId(), label:"", priceMode:"fixed" }]); markDirty(); };
+  const addVariant = () => { setVariants((current) => [...current, { id:randomVariantId(), label:"", priceMode:"quote" }]); markDirty(); };
   const updateVariant = (id:string, patch:Partial<AdminProductVariant>) => { setVariants((current) => current.map((variant) => variant.id === id ? { ...variant, ...patch } : variant)); markDirty(); };
 
   return (
@@ -219,16 +244,16 @@ export function AdminProductEditor({ initialProduct, initialMedia, starterFallba
             </div>
             <div className="admin-editor-field"><span>Availability</span><BrandSelect value={availability} options={availabilityOptions} onChange={(value) => { setAvailability(value); markDirty(); }} ariaLabel="Choose availability" /></div>
 
-            <div className="admin-editor-field" style={{marginTop:18}}><h3>Hair specifications</h3><small>Only add verified specifications. Leave irrelevant fields blank.</small></div>
+            <div className="admin-editor-field" style={{marginTop:18}}><h3>Hair specifications <span>(optional)</span></h3><small>Fill only the specifications you can verify. You can leave everything in this section blank, including the reference code.</small></div>
             <div className="keo-edit-grid">
-              <label className="keo-edit-field"><span>Product type</span><input value={productType} placeholder="Wig, bundle or extension" maxLength={120} onChange={e=>{setProductType(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Hair material</span><input value={hairMaterial} placeholder="Human hair or other material" maxLength={120} onChange={e=>{setHairMaterial(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Hair texture</span><input value={hairTexture} placeholder="Bone straight, body wave, curly" maxLength={120} onChange={e=>{setHairTexture(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Hair colour</span><input value={hairColour} placeholder="Natural black" maxLength={120} onChange={e=>{setHairColour(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Density (if relevant)</span><input value={hairDensity} placeholder="180%" maxLength={120} onChange={e=>{setHairDensity(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Lace or closure (if relevant)</span><input value={laceType} placeholder="4×4 closure" maxLength={120} onChange={e=>{setLaceType(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Reference / SKU</span><input value={sku} placeholder="KEO-BS-001" maxLength={120} onChange={e=>{setSku(e.target.value);markDirty();}} /></label>
-              <label className="keo-edit-field"><span>Hair care instructions</span><input value={careInstructions} placeholder="Care information for this product" maxLength={600} onChange={e=>{setCareInstructions(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Product type (optional)</span><input value={productType} placeholder="Wig, bundle or extension" maxLength={120} onChange={e=>{setProductType(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Hair material (optional)</span><input value={hairMaterial} placeholder="Human hair or other material" maxLength={120} onChange={e=>{setHairMaterial(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Hair texture (optional)</span><input value={hairTexture} placeholder="Bone straight, body wave, curly" maxLength={120} onChange={e=>{setHairTexture(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Hair colour (optional)</span><input value={hairColour} placeholder="Natural black" maxLength={120} onChange={e=>{setHairColour(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Density (optional)</span><input value={hairDensity} placeholder="180%" maxLength={120} onChange={e=>{setHairDensity(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Lace or closure (optional)</span><input value={laceType} placeholder="4×4 closure" maxLength={120} onChange={e=>{setLaceType(e.target.value);markDirty();}} /></label>
+              <label className="keo-edit-field"><span>Reference / SKU (auto-generated)</span><input value={sku} placeholder="Generated when you save" maxLength={120} onChange={e=>{setSku(e.target.value);markDirty();}} /><small>Leave blank to generate a stable KEO reference on Save draft. You may enter your own reference instead.</small></label>
+              <label className="keo-edit-field"><span>Care instructions (optional)</span><input value={careInstructions} placeholder="Care information for this product" maxLength={600} onChange={e=>{setCareInstructions(e.target.value);markDirty();}} /></label>
             </div>
           </section>
 
@@ -245,13 +270,13 @@ export function AdminProductEditor({ initialProduct, initialMedia, starterFallba
           </section>
 
           <section className="admin-editor-panel admin-variant-panel">
-            <div className="admin-editor-section-head"><div><h2>3. Options <span>(optional)</span></h2><p>Add sizes or lengths only when they are truly options of this product.</p></div><button type="button" className="button button-outline" onClick={addVariant}>+ Add option</button></div>
+            <div className="admin-editor-section-head"><div><h2>3. Options <span>(optional)</span></h2><p>Add options only when they apply. Each option needs a label; length, colour, reference and price are optional. Empty references are generated on save.</p></div><button type="button" className="button button-outline" onClick={addVariant}>+ Add option</button></div>
             {variants.length === 0 ? <div className="admin-variant-empty">No product options added.</div> : variants.map((variant, index) => <div className="admin-variant-row" key={variant.id}>
-              <label><span>Label</span><input value={variant.label} onChange={(e) => updateVariant(variant.id,{label:e.target.value.slice(0,80)})} placeholder="e.g. 14 inches" /></label>
-              <label><span>Length</span><input inputMode="numeric" value={variant.lengthInches ?? ""} onChange={(e) => updateVariant(variant.id,{lengthInches:e.target.value ? Number(e.target.value) : undefined})} placeholder="14" /></label>
-              <label><span>Colour</span><input value={variant.colour || ""} onChange={(e) => updateVariant(variant.id,{colour:e.target.value.slice(0,80)})} placeholder="Natural black" /></label>
-              <label><span>SKU</span><input value={variant.sku || ""} onChange={(e) => updateVariant(variant.id,{sku:e.target.value.slice(0,80)})} placeholder="KEO-BS-18" /></label>
-              <label><span>Price (₦)</span><input inputMode="decimal" value={nairaInput(variant.priceMinor)} onChange={(e) => updateVariant(variant.id,{priceMinor:toMinor(e.target.value),priceMode:"fixed"})} placeholder="50000" /></label>
+              <label><span>Option label (required)</span><input value={variant.label} onChange={(e) => updateVariant(variant.id,{label:e.target.value.slice(0,80)})} placeholder="e.g. 14 inches" /></label>
+              <label><span>Length (optional)</span><input inputMode="numeric" value={variant.lengthInches ?? ""} onChange={(e) => updateVariant(variant.id,{lengthInches:e.target.value ? Number(e.target.value) : undefined})} placeholder="14" /></label>
+              <label><span>Colour (optional)</span><input value={variant.colour || ""} onChange={(e) => updateVariant(variant.id,{colour:e.target.value.slice(0,80)})} placeholder="Natural black" /></label>
+              <label><span>Option SKU (automatic)</span><input value={variant.sku || ""} onChange={(e) => updateVariant(variant.id,{sku:e.target.value.slice(0,80)})} placeholder="Generated on save" /></label>
+              <label><span>Option price (₦, optional)</span><input inputMode="decimal" value={nairaInput(variant.priceMinor)} onChange={(e) => updateVariant(variant.id,{priceMinor:toMinor(e.target.value),priceMode:e.target.value.trim() ? "fixed" : "quote"})} placeholder="Leave blank for price on enquiry" /></label>
               <button type="button" aria-label={`Remove option ${index+1}`} onClick={() => { setVariants((current) => current.filter((x) => x.id !== variant.id)); markDirty(); }}>×</button>
             </div>)}
           </section>
@@ -259,7 +284,7 @@ export function AdminProductEditor({ initialProduct, initialMedia, starterFallba
 
         <aside className="admin-product-editor-right">
           <section className="admin-editor-panel" id="product-preview-card"><h2>Preview</h2><figure className="admin-product-preview-media"><Image src={displayImage} alt={displayAlt} fill sizes="(max-width:900px) 100vw, 340px" style={{ objectFit:"cover" }} /></figure><h3>{title || "Untitled product"}</h3><strong>{displayPrice}</strong><div className={`admin-product-preview-status is-${status}`}>{status === "published" ? "Published · visible on website" : "Draft · not visible on website"}</div></section>
-          <section className="admin-editor-panel admin-publishing-panel"><h2>Publishing</h2><div className="admin-publish-row"><div><b>Save as draft</b><p>Keep working privately.</p></div><span>✓</span></div><div className="admin-publish-row"><div><b>Publish after review</b><p>Confirm description, actual photo and price.</p></div><span>{status === "published" ? "✓" : "○"}</span></div><label className="admin-confirm-product"><input type="checkbox" checked={ownerConfirmed} onChange={(e) => { setOwnerConfirmed(e.target.checked); markDirty(); }} /><span>I confirm the exact product details and actual item photos are correct.</span></label>{fieldErrors.ownerConfirmed && <small className="is-error">{fieldErrors.ownerConfirmed}</small>}<button className="button button-primary" type="button" onClick={() => void publishProduct()}>Publish product <span aria-hidden="true">↗</span></button></section>
+          <section className="admin-editor-panel admin-publishing-panel"><h2>Publishing</h2><div className="admin-publish-row"><div><b>Save as draft</b><p>Keep working privately.</p></div><span>✓</span></div><div className="admin-publish-row"><div><b>Publish after review</b><p>Confirm description, actual photo and price.</p></div><span>{status === "published" ? "✓" : "○"}</span></div><label className="admin-confirm-product"><input type="checkbox" checked={ownerConfirmed} onChange={(e) => { setOwnerConfirmed(e.target.checked); markDirty(); }} /><span>I confirm the exact product details and actual item photos are correct.</span></label>{fieldErrors.ownerConfirmed && <small className="is-error">{fieldErrors.ownerConfirmed}</small>}<button className="button button-primary" type="button" disabled={saveState === "saving"} onClick={() => void publishProduct()}>Publish product <span aria-hidden="true">↗</span></button></section>
         </aside>
       </div>
 

@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import { requireAdminApi, noStoreJson } from "@/lib/admin-api";
 import { draftPayload, getAdminProduct, logAdminAction, type AdminProductRecord } from "@/lib/admin-products";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { withProductReferences } from "@/lib/product-reference";
 
 export const runtime = "nodejs";
 
@@ -33,7 +34,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
 
   const ref = db.collection("products").doc(id);
   try {
-    const newRevision = await db.runTransaction(async (transaction) => {
+    const result = await db.runTransaction(async (transaction) => {
       await validateCategoryAssignment(transaction,"products",payload.category);
       await validateMediaAssignment(transaction,payload.mediaIds);
       const snap = await transaction.get(ref);
@@ -46,11 +47,15 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
         throw error;
       }
       const nextRevision = expectedRevision + 1;
-      transaction.update(ref, { ...payload, revision: nextRevision, updatedAt: FieldValue.serverTimestamp() });
-      return nextRevision;
+      const references = withProductReferences(payload, id, {
+        sku: typeof current.sku === "string" ? current.sku : "",
+        variants: Array.isArray(current.variants) ? current.variants : [],
+      });
+      transaction.update(ref, { ...payload, ...references, revision: nextRevision, updatedAt: FieldValue.serverTimestamp() });
+      return { revision: nextRevision, ...references };
     });
     await logAdminAction(auth.session.email, "product.update", id);
-    return noStoreJson({ ok: true, id, revision: newRevision });
+    return noStoreJson({ ok: true, id, ...result });
   } catch (caught) {
     const message = caught instanceof Error ? caught.message : "";
     if(message.startsWith("Choose an existing category")||message.includes("Selected media")||message.startsWith("Restore this item"))return noStoreJson({message},{status:409});

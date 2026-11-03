@@ -5,6 +5,7 @@ import { NextRequest } from "next/server";
 import { requireAdminApi, noStoreJson } from "@/lib/admin-api";
 import { getAdminMedia, getAdminProduct, logAdminAction, productPublishErrors, publicProductProjection } from "@/lib/admin-products";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { withProductReferences } from "@/lib/product-reference";
 
 export const runtime = "nodejs";
 
@@ -27,14 +28,27 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   if (duplicate.docs.some((doc) => doc.id !== id)) return noStoreJson({ code: "slug-conflict", message: "That public product link is already in use." }, { status: 409 });
 
   const nextRevision = product.revision + 1;
-  const projection = publicProductProjection(product, media);
-  await commitContentBatch("products",id,expectedRevision,product.mediaIds,(transaction)=>{
-  transaction.update(db.collection("products").doc(id), { status: "published", revision: nextRevision, updatedAt: FieldValue.serverTimestamp(), deletedAt: null });
-  transaction.set(db.collection("publicProducts").doc(id), { ...projection, revision: nextRevision, updatedAt: FieldValue.serverTimestamp() });
-  for (const mediaId of product.mediaIds) transaction.set(db.collection("media").doc(mediaId), { uses: FieldValue.arrayUnion(`product:${id}`) }, { merge: true });
-  });
+  // Older drafts may predate automatic reference generation. Backfill them
+  // during publication rather than requiring a separate manual save.
+  const references = withProductReferences(product, id);
+  const projection = publicProductProjection({ ...product, ...references }, media);
+  try {
+    await commitContentBatch("products", id, expectedRevision, product.mediaIds, (transaction) => {
+      transaction.update(db.collection("products").doc(id), { ...references, status: "published", revision: nextRevision, updatedAt: FieldValue.serverTimestamp(), deletedAt: null });
+      transaction.set(db.collection("publicProducts").doc(id), { ...projection, revision: nextRevision, updatedAt: FieldValue.serverTimestamp() });
+      for (const mediaId of product.mediaIds) transaction.set(db.collection("media").doc(mediaId), { uses: FieldValue.arrayUnion(`product:${id}`) }, { merge: true });
+    });
+  } catch (error) {
+    console.error("KEO product publish transaction failed:", error);
+    const message = error instanceof Error ? error.message : "";
+    const conflict = /changed|Trash|category|media|Refresh/i.test(message);
+    return noStoreJson({
+      code: conflict ? "publish-conflict" : "publish-failed",
+      message: conflict ? "This product or its media changed. Refresh and try again." : "The product could not be published. Please retry or check the server logs.",
+    }, { status: conflict ? 409 : 500 });
+  }
   await logAdminAction(auth.session.email, "product.publish", id);
   revalidatePath("/products");
   revalidatePath(`/products/${product.slug}`);
-  return noStoreJson({ ok: true, revision: nextRevision, slug: product.slug });
+  return noStoreJson({ ok: true, revision: nextRevision, slug: product.slug, ...references });
 }

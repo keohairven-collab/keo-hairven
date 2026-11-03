@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { requireAdminApi, noStoreJson } from "@/lib/admin-api";
 import { getAdminProduct, logAdminAction, slugifyProduct } from "@/lib/admin-products";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { withProductReferences } from "@/lib/product-reference";
 export const runtime = "nodejs";
 export async function POST(request: NextRequest, context: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminApi(request, true); if ("response" in auth) return auth.response;
@@ -14,6 +15,13 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
   if (!Number.isInteger(expectedRevision) || expectedRevision !== product.revision) return noStoreJson({ code:"revision-conflict", message:"This product changed. Refresh before duplicating it.", currentRevision:product.revision }, { status:409 });
   const ref = db.collection("products").doc(); const title = `${product.title} (copy)`; const slug = `${slugifyProduct(title)}-${ref.id.slice(0, 6).toLowerCase()}`;
   const { id: _id, revision: _rev, status: _status, createdAt: _created, updatedAt: _updated, deletedAt: _deleted, purgeAt:_purgeAt,purgeState:_purgeState, preview: _preview, ...copy } = product;
-  await writeCategorized(ref, { ...copy, title, slug, status: "draft", ownerConfirmed: false, revision: 1, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), deletedAt: null }, "products");
+  // A duplicate is a different inventory item: do not reuse the original SKU.
+  // Preserve options and specifications, but assign new product/option codes.
+  const references = withProductReferences({
+    category: copy.category,
+    sku: "",
+    variants: copy.variants.map((variant) => ({ ...variant, sku: "" })),
+  }, ref.id);
+  await writeCategorized(ref, { ...copy, ...references, title, slug, status: "draft", ownerConfirmed: false, revision: 1, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), deletedAt: null }, "products");
   await logAdminAction(auth.session.email, "product.duplicate", ref.id); return noStoreJson({ ok: true, id: ref.id, revision: 1 });
 }

@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 import { requireAdminApi, noStoreJson } from "@/lib/admin-api";
 import { draftPayload, getAdminProducts, logAdminAction, slugifyProduct, type AdminProductRecord } from "@/lib/admin-products";
 import { getAdminDb } from "@/lib/firebase-admin";
+import { withProductReferences } from "@/lib/product-reference";
 
 export const runtime = "nodejs";
 
@@ -28,8 +29,10 @@ export async function POST(request: NextRequest) {
   const ref = db.collection("products").doc();
   const baseSlug = slugifyProduct(payload.slug || payload.title);
   const slug = `${baseSlug}-${ref.id.slice(0, 6).toLowerCase()}`;
+  const references = withProductReferences(payload, ref.id);
   const record = {
     ...payload,
+    ...references,
     slug,
     status: "draft",
     revision: 1,
@@ -39,5 +42,5 @@ export async function POST(request: NextRequest) {
   };
   try{await writeCategorized(ref,record,"products");}catch(e){return noStoreJson({message:e instanceof Error?e.message:"Unable to save this draft."},{status:409});}
   await logAdminAction(auth.session.email, "product.create", ref.id);
-  return noStoreJson({ ok: true, id: ref.id, revision: 1, slug }, { status: 201 });
+  return noStoreJson({ ok: true, id: ref.id, revision: 1, slug, ...references }, { status: 201 });
 }

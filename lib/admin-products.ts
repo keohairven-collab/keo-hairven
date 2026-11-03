@@ -264,55 +264,6 @@ export function productPublishErrors(product: AdminProductRecord, media: AdminMe
   return errors;
 }
 
-export function publicProductProjection(product: AdminProductRecord, media: AdminMediaRecord[]) {
-  const productImages = media.filter((item) => item.resourceType === "image" && item.secureUrl);
-  const variants = product.variants.length
-    ? product.variants.map((variant, index) => ({
-        ...variant,
-        id: variant.id || `option-${index + 1}`,
-        title: `${product.title}${variant.label ? ` — ${variant.label}` : ""}`,
-        slug: index === 0 ? product.slug : `${product.slug}-${slugifyProduct(variant.label || `option-${index + 1}`)}`,
-      }))
-    : [{
-        id: `${product.id}-default`,
-        label: "Standard",
-        priceMode: product.priceMode,
-        ...(Number.isInteger(product.priceMinor) ? { priceMinor: product.priceMinor } : {}),
-        ...(Number.isInteger(product.minPriceMinor) ? { minPriceMinor: product.minPriceMinor } : {}),
-        ...(Number.isInteger(product.maxPriceMinor) ? { maxPriceMinor: product.maxPriceMinor } : {}),
-        title: product.title,
-        slug: product.slug,
-      }];
-  return {
-    id: product.id,
-    slug: product.slug,
-    title: product.title,
-    category: product.category,
-    description: product.description,
-    productType: product.productType || "",
-    hairMaterial: product.hairMaterial || "",
-    hairTexture: product.hairTexture || "",
-    hairColour: product.hairColour || "",
-    hairDensity: product.hairDensity || "",
-    laceType: product.laceType || "",
-    sku: product.sku || "",
-    careInstructions: product.careInstructions || "",
-    priceMode: product.priceMode,
-    ...(Number.isInteger(product.priceMinor) ? { priceMinor: product.priceMinor } : {}),
-    ...(Number.isInteger(product.minPriceMinor) ? { minPriceMinor: product.minPriceMinor } : {}),
-    ...(Number.isInteger(product.maxPriceMinor) ? { maxPriceMinor: product.maxPriceMinor } : {}),
-    currency: "NGN",
-    availability: product.availability,
-    ownerConfirmed: true,
-    status: "published",
-    featuredOrder: 100,
-    media: productImages.map((item) => ({
-      src: item.secureUrl,
-      alt: item.alt,
-      caption: item.caption || undefined,
-      focal: item.focal ? `${Math.round(item.focal.x * 100)}% ${Math.round(item.focal.y * 100)}%` : "50% 50%",
-      actualItem: true,
-    })),
-    variants,
-  };
-}
+// The projection is kept pure and tested separately so Firestore only receives
+// supported values, including when optional media captions or variant fields are absent.
+export { publicProductProjection } from "@/lib/public-product-projection";

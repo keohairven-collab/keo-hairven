@@ -566,3 +566,7 @@ body{background:var(--paper)}
 .keo-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;margin-top:18px}
 @media(max-width:900px){.keo-collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){.keo-collection-grid{gap:12px}.keo-collection-card,.keo-collection-card img{min-height:200px;height:220px}.keo-collection-card span{font-size:23px;padding:18px 12px}.keo-specs,.keo-edit-grid{grid-template-columns:1fr}.brand-link{height:62px;width:128px}.hero-copy h1{min-height:0}.hero-media{height:400px}}
+
+/* Automatic product reference guidance (KEO admin) */
+.keo-edit-field small{display:block;font-size:10px;color:var(--muted);line-height:1.55;margin-top:3px}
+.keo-edit-field input::placeholder{color:#96858d}
