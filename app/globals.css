@@ -570,3 +570,71 @@ body{background:var(--paper)}
 /* Automatic product reference guidance (KEO admin) */
 .keo-edit-field small{display:block;font-size:10px;color:var(--muted);line-height:1.55;margin-top:3px}
 .keo-edit-field input::placeholder{color:#96858d}
+
+
+/* Adaptive catalogue grid v2 — computed from visible items (also after filters).
+   On phones: two cards per row; a single card or an unpaired last card spans the row.
+   Existing desktop/editorial layouts, content order and catalogue data are preserved. */
+@media (max-width: 639px) {
+  .product-grid,
+  .gallery-grid,
+  .gallery-skeleton-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(10px, 3.2vw, 16px);
+    row-gap: 26px;
+    align-items: start;
+  }
+  .product-grid > :last-child:nth-child(odd),
+  .gallery-grid > :last-child:nth-child(odd),
+  .gallery-skeleton-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .gallery-card,
+  .product-card { min-width: 0; }
+  .gallery-card:nth-child(2), .gallery-card:nth-child(3),
+  .gallery-skeleton:nth-child(2), .gallery-skeleton:nth-child(3) { margin-top: 0; }
+  .product-card-media,
+  .gallery-card-media,
+  .product-skeleton-media,
+  .gallery-skeleton-media { height: auto; aspect-ratio: 3 / 4; }
+  .product-grid > :last-child:nth-child(odd) .product-card-media,
+  .gallery-grid > :last-child:nth-child(odd) .gallery-card-media,
+  .product-skeleton-grid > :last-child:nth-child(odd) .product-skeleton-media,
+  .gallery-skeleton-grid > :last-child:nth-child(odd) .gallery-skeleton-media {
+    aspect-ratio: auto;
+    height: clamp(320px, 88vw, 470px);
+  }
+  .product-card-line,
+  .gallery-card .card-line { gap: 6px; margin-top: 12px; align-items: flex-start; }
+  .product-card-line h3,
+  .gallery-card .card-line h3 {
+    font-size: clamp(18px, 4.5vw, 22px);
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+  }
+  .product-card-line > span,
+  .gallery-card .card-line > span { font-size: 18px; flex: none; line-height: 1; }
+  .product-card > p,
+  .gallery-card > p { font-size: 11px; line-height: 1.5; margin-top: 8px; }
+  .product-price { font-size: 16px; margin-top: 10px; }
+  .product-grid > :last-child:nth-child(odd) .product-card-line h3,
+  .gallery-grid > :last-child:nth-child(odd) .card-line h3 { font-size: clamp(25px, 7vw, 33px); }
+  .product-grid > :last-child:nth-child(odd) .product-price { font-size: 19px; }
+  .product-card-media .media-fallback span,
+  .gallery-card-media .media-fallback span { font-size: 16px; }
+  .product-card-media .media-fallback small,
+  .gallery-card-media .media-fallback small { font-size: 10px; overflow-wrap: anywhere; }
+}
+/* Two-column tablet grids already existed; complete the odd-card rule there too. */
+@media (min-width: 640px) and (max-width: 900px) {
+  .product-grid > :last-child:nth-child(odd),
+  .gallery-grid > :last-child:nth-child(odd),
+  .gallery-skeleton-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* KEO collection tiles follow the same full-width ending for an odd count. */
+@media (max-width: 639px) {
+  .keo-collection-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .keo-collection-grid > :last-child:nth-child(odd) { height: 280px; min-height: 280px; }
+  .keo-collection-grid > :last-child:nth-child(odd) img { height: 100%; }
+}

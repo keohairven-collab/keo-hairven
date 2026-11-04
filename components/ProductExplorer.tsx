@@ -29,7 +29,7 @@ function availabilityLabel(value: BrowseProduct["availability"]) {
   return "Confirm item & availability";
 }
 
-function ProductCard({ product }: { product: BrowseProduct }) {
+function ProductCard({ product, wideOnMobile = false }: { product: BrowseProduct; wideOnMobile?: boolean }) {
   const [failed, setFailed] = useState(false);
   const image = product.media[0];
 
@@ -41,7 +41,7 @@ function ProductCard({ product }: { product: BrowseProduct }) {
             src={image.src}
             alt={image.alt}
             fill
-            sizes="(max-width: 639px) 100vw, (max-width: 899px) 50vw, 33vw"
+            sizes={wideOnMobile ? "(max-width: 639px) 100vw, (max-width: 900px) 100vw, 33vw" : "(max-width: 639px) 50vw, (max-width: 900px) 50vw, 33vw"}
             style={{ objectFit: "cover", objectPosition: image.focal || "50% 50%" }}
             onError={() => setFailed(true)}
           />
@@ -152,7 +152,7 @@ export function ProductExplorer({ products, previewMode }: { products: BrowsePro
         <ProductSkeleton />
       ) : filtered.length > 0 ? (
         <div className="product-grid" aria-live="polite">
-          {filtered.map((product) => <ProductCard key={product.id} product={product} />)}
+          {filtered.map((product, index) => <ProductCard key={product.id} product={product} wideOnMobile={filtered.length % 2 === 1 && index === filtered.length - 1} />)}
         </div>
       ) : products.length === 0 ? (
         <div className="product-empty" role="status">

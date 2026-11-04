@@ -1,3 +1,19 @@
+## 0.20.4 — 2026-11-04
+
+- Two-column mobile product and gallery grids with odd final item spanning the full row, including filtered views.
+- Responsive image sizing and mobile typography refinements.
+- Full-width final tile for odd KEO mobile collections.
+- See `docs/ADAPTIVE-MOBILE-CATALOGUE-0.20.4.md` for QA, scope and deployment checks.
+
+## 0.20.3 — AI assistant UX refresh (2026-11-04)
+
+- Refined Muse's editorial welcome with four guided shopping pathways and distinct desktop/mobile compositions.
+- Added persistent human WhatsApp handoff, contextual follow-up chips, clear product labels and duplicate-name guidance.
+- Preserved reply cancellation, retry, saved-answer disclosure, moderation, and existing `/api/chat` contract.
+- Retained all v0.20.2 Firestore caption/publishing and automatic Reference/SKU fixes.
+
+---
+
 ## v0.20.2 — Product references and publishing hardening (2026-11-03)
 
 - Generate stable product reference/SKU codes on Save draft or Publish when blank.

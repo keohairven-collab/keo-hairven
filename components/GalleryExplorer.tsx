@@ -9,7 +9,7 @@ import type { LookCategory, PublicLook } from "@/lib/gallery";
 import { useMotionPreference } from "./MotionProvider";
 
 
-function LookCardMedia({ look }: { look: PublicLook }) {
+function LookCardMedia({ look, wideOnMobile = false }: { look: PublicLook; wideOnMobile?: boolean }) {
   const video = look.media.find((item) => item.kind === "video");
   const image = look.media.find((item) => item.kind === "image");
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -52,7 +52,7 @@ function LookCardMedia({ look }: { look: PublicLook }) {
           src={image.src}
           alt={image.alt}
           fill
-          sizes="(max-width: 639px) 100vw, 33vw"
+          sizes={wideOnMobile ? "(max-width: 639px) 100vw, (max-width: 900px) 100vw, 33vw" : "(max-width: 639px) 50vw, (max-width: 900px) 50vw, 33vw"}
           style={{ objectPosition: image.focal || "50% 50%" }}
           onError={() => setFailed(true)}
         />
@@ -178,14 +178,14 @@ export function GalleryExplorer({ looks }: { looks: PublicLook[] }) {
         <GallerySkeleton />
       ) : filtered.length > 0 ? (
         <div className="gallery-grid" aria-live="polite">
-          {filtered.map((look) => (
+          {filtered.map((look, index) => (
             <Link
               href={`/gallery/${look.slug}`}
               className="gallery-card"
               key={look.id}
               aria-label={`View ${look.title}`}
             >
-              <LookCardMedia look={look} />
+              <LookCardMedia look={look} wideOnMobile={filtered.length % 2 === 1 && index === filtered.length - 1} />
               <div className="card-line">
                 <h3>{look.title}</h3>
                 <span aria-hidden="true">↗</span>
