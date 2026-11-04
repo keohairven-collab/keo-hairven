@@ -16,7 +16,7 @@ type Message = { id: number; role: "user" | "assistant"; text: string; reply?: M
 const ideas = [
   { number: "01", title: "Find my signature", detail: "Texture, length & finish", prompt: "Help me choose a texture and length for my next look." },
   { number: "02", title: "Explore the collection", detail: "Published hair & prices", prompt: "What hair products can I browse?" },
-  { number: "03", title: "Find a little inspiration", detail: "Looks worth saving", prompt: "Where can I explore the lookbook and find styling inspiration?" },
+  { number: "03", title: "Find a little inspiration", detail: "Looks worth saving", prompt: "Where can I explore the gallery and find styling inspiration?" },
   { number: "04", title: "Delivery & ordering", detail: "Before you commit", prompt: "How do I order, and how does delivery work?" },
 ] as const;
 

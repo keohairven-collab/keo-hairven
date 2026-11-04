@@ -1,4 +1,5 @@
 import "server-only";
+import { normaliseHomeSectionOrder, normaliseMoodMode, normaliseMoodSeconds } from "@/lib/home-sections";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { defaultPublicSiteContent, type PublicSiteContent, type SiteContentMedia } from "@/lib/site-content";
 
@@ -34,6 +35,15 @@ function contentFromRaw(raw: unknown): PublicSiteContent {
     showNailEditorial: data.showNailEditorial !== false,
     showCollection: data.showCollection !== false,
     showHowItWorks: data.showHowItWorks !== false,
+    showCollections: data.showCollections !== false,
+    showManifesto: data.showManifesto !== false,
+    homeSectionOrder: normaliseHomeSectionOrder(data.homeSectionOrder),
+    moodMode: normaliseMoodMode(data.moodMode),
+    moodIntervalSeconds: normaliseMoodSeconds(data.moodIntervalSeconds),
+    moodEyebrow: typeof data.moodEyebrow === "string" ? data.moodEyebrow : defaultPublicSiteContent.moodEyebrow,
+    moodHeadingLead: typeof data.moodHeadingLead === "string" ? data.moodHeadingLead : defaultPublicSiteContent.moodHeadingLead,
+    moodHeadingEmphasis: typeof data.moodHeadingEmphasis === "string" ? data.moodHeadingEmphasis : defaultPublicSiteContent.moodHeadingEmphasis,
+    moodIntro: typeof data.moodIntro === "string" ? data.moodIntro : defaultPublicSiteContent.moodIntro,
     homeHeroMedia: mediaFromRaw(data.homeHeroMedia, defaultPublicSiteContent.homeHeroMedia),
     aboutHeadingLead: typeof data.aboutHeadingLead === "string" && data.aboutHeadingLead.trim() ? data.aboutHeadingLead : defaultPublicSiteContent.aboutHeadingLead,
     aboutHeadingEmphasis: typeof data.aboutHeadingEmphasis === "string" && data.aboutHeadingEmphasis.trim() ? data.aboutHeadingEmphasis : defaultPublicSiteContent.aboutHeadingEmphasis,

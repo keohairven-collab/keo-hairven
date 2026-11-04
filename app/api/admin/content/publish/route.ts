@@ -82,6 +82,15 @@ export async function POST(request: NextRequest) {
       showNailEditorial: content.showNailEditorial,
       showCollection: content.showCollection,
       showHowItWorks: content.showHowItWorks,
+      showCollections: content.showCollections,
+      showManifesto: content.showManifesto,
+      homeSectionOrder: content.homeSectionOrder,
+      moodMode: content.moodMode,
+      moodIntervalSeconds: content.moodIntervalSeconds,
+      moodEyebrow: content.moodEyebrow,
+      moodHeadingLead: content.moodHeadingLead,
+      moodHeadingEmphasis: content.moodHeadingEmphasis,
+      moodIntro: content.moodIntro,
       homeHeroMedia,
       aboutHeadingLead: content.aboutHeadingLead,
       aboutHeadingEmphasis: content.aboutHeadingEmphasis,
@@ -111,6 +120,7 @@ export async function POST(request: NextRequest) {
     revalidatePath("/", "layout");
     revalidatePath("/faq");
     revalidatePath("/about");
+    revalidatePath("/collections");
     return noStoreJson({ ok: true, revision: nextRevision, faqRevisions, message: "Website content published." });
   } catch {
     await logContentAdminAction(auth.session.email, "content.publish", "site", false);

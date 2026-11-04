@@ -10,7 +10,7 @@ export const publicFaqs: FaqItem[] = [
   {id:"faq-3",category:"appointments",question:"How do I choose the right length or texture?",answer:"Compare the specifications shown on each product page. If you need advice, describe your preferred look in a WhatsApp enquiry."},
   {id:"faq-4",category:"waybill-delivery",question:"Can you deliver to my location?",answer:"Share your destination during the WhatsApp conversation. Delivery coverage, fees and timing must be confirmed directly with KEO Hairven."},
   {id:"faq-5",category:"getting-started",question:"Where is KEO Hairven located?",answer:"KEO Hairven serves customers in Nigeria. Please request confirmed business location or delivery information before planning a visit."},
-  {id:"faq-6",category:"getting-started",question:"Are the Lookbook pictures products I can order?",answer:"Lookbook imagery is inspiration and may not represent current inventory. Visit the published product catalogue for confirmed item information."},
+  {id:"faq-6",category:"getting-started",question:"Are the Gallery pictures products I can order?",answer:"Gallery imagery is inspiration and may not represent current inventory. Visit the published product catalogue for confirmed item information."},
   {id:"faq-7",category:"products-pricing",question:"Are you accepting online payments?",answer:"This website does not take online payments. All payment arrangements are handled directly with KEO Hairven after confirming your enquiry."},
 ];
 export const faqCategories = [

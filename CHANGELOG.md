@@ -1,3 +1,13 @@
+## 0.20.5 — Dynamic collections and homepage studio (2026-11-04)
+
+- Collections now derive from product categories and actual photos of published products (not hardcoded editorial moods).
+- Editable category descriptions and category-based media rotation; no pause/play controls.
+- Configurable homepage section order and Find Your Mood animation mode in the admin content editor.
+- New category preview section after Featured Products and browse-all link.
+- Gallery terminology; two-column mobile gallery and collections with full-width odd final item.
+- Added collection, section-order, and category-editing regression tests.
+- No database migration or deployment performed. See docs/KEO-DYNAMIC-COLLECTIONS-AND-HOMEPAGE-PLAN-v0.20.5.md.
+
 ## 0.20.4 — 2026-11-04
 
 - Two-column mobile product and gallery grids with odd final item spanning the full row, including filtered views.

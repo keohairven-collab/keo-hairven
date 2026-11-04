@@ -1,17 +1,18 @@
-import Image from "next/image";
 import Link from "next/link";
-import { hairCollections } from "@/lib/collections";
+import { CollectionMediaStage } from "@/components/CollectionMediaStage";
+import type { ProductCollection } from "@/lib/collections";
 
-export function CollectionCards({ full = false }: { full?: boolean }) {
-  return <div className={`edit-grid ${full ? "edit-grid-full" : ""}`}>
-    {hairCollections.map((collection) => <Link className="edit-card" href={`/products?category=${collection.slug}`} key={collection.slug}>
+export function CollectionCards({ collections, full = false }: { collections: ProductCollection[]; full?: boolean }) {
+  return <div className={`edit-grid live-collection-grid ${full ? "edit-grid-full" : ""}`}>
+    {collections.map((collection) => <Link aria-label={`Browse ${collection.title}: ${collection.products} published products`} className="edit-card live-collection-card" href={collection.href} key={collection.id}>
       <div className="edit-card-image">
-        <Image src={collection.image} alt={`${collection.title} — editorial style inspiration`} fill sizes={full ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 640px) 50vw, 25vw"} style={{ objectFit: "cover", objectPosition: collection.position }} />
+        <CollectionMediaStage media={collection.media} sizes={full ? "(max-width: 640px) 100vw, 50vw" : "(max-width: 640px) 50vw, 25vw"} />
         <span className="edit-card-action" aria-hidden="true">↗</span>
-        <span className="edit-card-hint">Explore collection</span>
+        <span className="edit-card-hint">Browse category</span>
       </div>
       <div className="edit-card-label"><h3>{collection.title}</h3><span aria-hidden="true">↗</span></div>
       <p>{collection.description}</p>
+      <small className="collection-product-count">{collection.products} {collection.products === 1 ? "product" : "products"}</small>
     </Link>)}
   </div>;
 }

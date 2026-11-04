@@ -9,6 +9,7 @@ import { BrandSelect, type BrandSelectOption } from "@/components/BrandSelect";
 import { adminFetch } from "@/lib/admin-client";
 import type { AdminLibraryMedia } from "@/lib/admin-media-shared";
 import type { AdminContentDraft, AdminFaqRecord } from "@/lib/site-content";
+import { HOME_SECTION_LABELS, type HomeSectionKey } from "@/lib/home-sections";
 
 const faqCategoryOptions: readonly BrandSelectOption<AdminFaqRecord["category"]>[] = [
   { value: "getting-started", label: "Getting started" },
@@ -17,12 +18,14 @@ const faqCategoryOptions: readonly BrandSelectOption<AdminFaqRecord["category"]>
   { value: "waybill-delivery", label: "Waybill & delivery" },
 ];
 
-type HomeVisibilityKey = "showBeautyEdit" | "showNailEditorial" | "showCollection" | "showHowItWorks";
+type HomeVisibilityKey = "showBeautyEdit" | "showNailEditorial" | "showCollection" | "showHowItWorks" | "showCollections" | "showManifesto";
 
 const homeSectionToggles: readonly { key: HomeVisibilityKey; label: string; help: string }[] = [
-  { key: "showBeautyEdit", label: "Find your mood", help: "Interactive hair moodboard beneath the hero." },
+  { key: "showBeautyEdit", label: "Find your mood", help: "Category spotlight using published products. Category names and descriptions are managed in Categories." },
   { key: "showNailEditorial", label: "Hair editorial", help: "Hair-focused editorial section." },
   { key: "showCollection", label: "Hair collection", help: "The hair collection feature and collection call-to-action." },
+  { key: "showCollections", label: "Browse collections", help: "Category tiles made from published product photos; no separately maintained collection images." },
+  { key: "showManifesto", label: "Brand story", help: "KEO brand manifesto and link to Our Story." },
   { key: "showHowItWorks", label: "Three easy steps", help: "The discovery-to-WhatsApp explanation near the end of Home." },
 ];
 
@@ -85,6 +88,15 @@ export function AdminContentEditor({ initialContent, initialFaqs, initialTrashed
   const updateContent = <K extends keyof AdminContentDraft>(key: K, value: AdminContentDraft[K]) => {
     setContent((current) => ({ ...current, [key]: value }));
     markDirty();
+  };
+
+  const moveHomeSection = (key: HomeSectionKey, direction: -1 | 1) => {
+    const next = [...content.homeSectionOrder];
+    const index = next.indexOf(key);
+    const destination = index + direction;
+    if (index < 0 || destination < 0 || destination >= next.length) return;
+    [next[index], next[destination]] = [next[destination], next[index]];
+    updateContent("homeSectionOrder", next);
   };
 
   const updateFaq = (id: string, patch: Partial<AdminFaqRecord>) => {
@@ -245,10 +257,28 @@ export function AdminContentEditor({ initialContent, initialFaqs, initialTrashed
           <section className="admin-editor-panel admin-content-panel admin-content-visibility">
             <div className="admin-editor-section-head">
               <div>
-                <h2>Homepage sections</h2>
-                <p>Show or hide supporting homepage sections without deleting their content. The hero and final WhatsApp call-to-action always remain visible.</p>
+                <h2>Homepage sections · order &amp; visibility</h2>
+                <p>Reorder homepage chapters without deleting their content. You can also show or hide any chapter; the hero and WhatsApp call-to-action remain anchored.</p>
               </div>
             </div>
+            <p className="admin-home-order-help">Use the arrows to arrange the six homepage blocks. Hidden sections keep their position, so you can show them again later. The hero stays first and the WhatsApp CTA stays last.</p>
+            <div className="admin-home-order-list" aria-label="Homepage section order">
+              {content.homeSectionOrder.map((sectionKey, index) => {
+                const toggle = homeSectionToggles.find((entry) => ({ mood: "showBeautyEdit", featured: "showCollection", collections: "showCollections", gallery: "showNailEditorial", manifesto: "showManifesto", journey: "showHowItWorks" })[sectionKey] === entry.key);
+                if (!toggle) return null;
+                const enabled = content[toggle.key];
+                return <div className="admin-home-order-row" key={sectionKey}>
+                  <span className="admin-home-order-number">{String(index + 1).padStart(2, "0")}</span>
+                  <div className="admin-home-order-copy"><b>{HOME_SECTION_LABELS[sectionKey]}</b><small>{enabled ? "Visible" : "Hidden"}</small></div>
+                  <div className="admin-home-order-controls" role="group" aria-label={`Reorder ${HOME_SECTION_LABELS[sectionKey]}`}>
+                    <button type="button" disabled={index === 0} aria-label={`Move ${HOME_SECTION_LABELS[sectionKey]} up`} onClick={() => moveHomeSection(sectionKey, -1)}>↑</button>
+                    <button type="button" disabled={index === content.homeSectionOrder.length - 1} aria-label={`Move ${HOME_SECTION_LABELS[sectionKey]} down`} onClick={() => moveHomeSection(sectionKey, 1)}>↓</button>
+                  </div>
+                  <button type="button" className="admin-home-order-visibility" aria-pressed={enabled} onClick={() => updateContent(toggle.key, !enabled)}>{enabled ? "Hide" : "Show"}</button>
+                </div>;
+              })}
+            </div>
+            <details className="admin-home-visibility-details"><summary>Section descriptions and visibility switches</summary>
             <div className="admin-content-visibility-list">
               {homeSectionToggles.map((item) => {
                 const enabled = content[item.key];
@@ -268,6 +298,20 @@ export function AdminContentEditor({ initialContent, initialFaqs, initialTrashed
                   </div>
                 );
               })}
+            </div></details>
+          </section>
+
+          <section className="admin-editor-panel admin-content-panel admin-mood-settings">
+            <div className="admin-editor-section-head"><div><h2>Collection spotlight · Find your mood</h2><p>This block uses the names and media of published products in each category. Category editing happens in Admin → Categories.</p></div><Link href="/admin/categories" className="button button-outline button-small">Edit categories ↗</Link></div>
+            <div className="admin-editor-two">
+              <label className="admin-editor-field"><span>Eyebrow</span><input maxLength={80} value={content.moodEyebrow} onChange={(event) => updateContent("moodEyebrow", event.target.value)} /></label>
+              <label className="admin-editor-field"><span>Section heading</span><input maxLength={90} value={content.moodHeadingLead} onChange={(event) => updateContent("moodHeadingLead", event.target.value)} /></label>
+              <label className="admin-editor-field"><span>Emphasised word</span><input maxLength={60} value={content.moodHeadingEmphasis} onChange={(event) => updateContent("moodHeadingEmphasis", event.target.value)} /></label>
+            </div>
+            <label className="admin-editor-field"><span>Supporting description</span><textarea rows={3} maxLength={340} value={content.moodIntro} onChange={(event) => updateContent("moodIntro", event.target.value)} /></label>
+            <div className="admin-editor-two">
+              <div className="admin-editor-field"><span>Category transition mode</span><BrandSelect<"auto" | "click"> value={content.moodMode} ariaLabel="Collection spotlight transition mode" options={[{ value: "auto", label: "Automatic · continuously cycle" }, { value: "click", label: "Click to change category" }] as const} onChange={(value) => updateContent("moodMode", value)} /><small>Categories can always be selected manually. Product media rotates automatically while visible, unless the visitor prefers reduced motion.</small></div>
+              {content.moodMode === "auto" && <label className="admin-editor-field"><span>Change category every (seconds)</span><input type="number" min={4} max={15} step={1} value={content.moodIntervalSeconds} onChange={(event) => updateContent("moodIntervalSeconds", Number(event.target.value) || 7)} /><small>Choose 4–15 seconds. No pause/play button is shown.</small></label>}
             </div>
           </section>
 
@@ -394,7 +438,7 @@ export function AdminContentEditor({ initialContent, initialFaqs, initialTrashed
         <ModalDialog open onClose={() => setPreviewOpen(false)} label="Website content preview" className="studio-media-dialog"><section className="admin-media-modal admin-content-preview-modal">
             <div className="admin-media-modal-head"><div><div className="eyebrow">DRAFT PREVIEW</div><h2>Review before publishing</h2></div><button type="button" aria-label="Close preview" onClick={() => setPreviewOpen(false)}>×</button></div>
             <div className="admin-content-preview-grid">
-              <article><div className="eyebrow">HOME</div><h3>{content.homeHeading.split("\n").map((line, index) => <span key={`${line}-${index}`}>{line}<br /></span>)}<em>{content.rotatingPhrases[0]}</em></h3><p>{content.homeSupportingText}</p></article>
+              <article><div className="eyebrow">HOME</div><h3>{content.homeHeading.split("\n").map((line, index) => <span key={`${line}-${index}`}>{line}<br /></span>)}<em>{content.rotatingPhrases[0]}</em></h3><p>{content.homeSupportingText}</p><p><b>Section order:</b> {content.homeSectionOrder.map((sectionKey, index) => `${index + 1}. ${HOME_SECTION_LABELS[sectionKey]}`).join(" · ")}</p></article>
               <article><div className="eyebrow">ABOUT</div><h3>{content.aboutHeadingLead} <em>{content.aboutHeadingEmphasis}</em></h3><p>{content.aboutIntro}</p></article>
               <article className="is-dark"><div className="eyebrow">{content.ctaEyebrow}</div><h3>{content.ctaHeadingLead} <em>{content.ctaHeadingEmphasis}</em></h3><p>{content.ctaBody}</p><span className="button button-primary">{content.ctaButtonLabel} ↗</span></article>
               <article><div className="eyebrow">FAQS</div><h3>{faqs.length} approved answers</h3><p>{faqs.slice(0, 3).map((faq) => faq.question).join(" · ")}</p></article>

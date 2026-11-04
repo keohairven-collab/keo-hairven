@@ -11,7 +11,6 @@ export function ManagedEditorialMedia({ media, className = "", priority = false 
   const wrapRef = useRef<HTMLElement>(null);
   const { reduced } = useMotionPreference();
   const [visible, setVisible] = useState(priority);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const node = wrapRef.current;
@@ -25,13 +24,13 @@ export function ManagedEditorialMedia({ media, className = "", priority = false 
     const video = videoRef.current;
     if (!video || media.kind !== "video") return;
     const sync = () => {
-      if (!paused && !reduced && visible && document.visibilityState === "visible") void video.play().catch(() => undefined);
+      if (!reduced && visible && document.visibilityState === "visible") void video.play().catch(() => undefined);
       else video.pause();
     };
     document.addEventListener("visibilitychange", sync);
     sync();
     return () => document.removeEventListener("visibilitychange", sync);
-  }, [media.kind, reduced, visible, paused]);
+  }, [media.kind, reduced, visible]);
 
   const poster = media.poster || (media.kind === "image" ? media.src : "/assets/campaign/waves-campaign.webp");
 
@@ -71,7 +70,6 @@ export function ManagedEditorialMedia({ media, className = "", priority = false 
           style={{ objectFit: "cover", objectPosition: media.focal || "50% 50%" }}
         />
       ) : null}
-      {media.kind === "video" && !reduced && <button type="button" className="media-playback" aria-label={paused ? "Play campaign video" : "Pause campaign video"} aria-pressed={paused} onClick={() => setPaused(!paused)}>{paused ? "▶" : "Ⅱ"}</button>}
       {media.caption ? <figcaption>{publicMediaLabel(media.caption)}</figcaption> : null}
     </figure>
   );

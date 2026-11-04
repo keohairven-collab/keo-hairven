@@ -2,6 +2,7 @@ export type CategoryGroup = "products" | "gallery";
 export type CategoryEntry = {
     id: string;
     label: string;
+    description?: string;
 };
 export type CategoryRegistry = {
     group: CategoryGroup;
@@ -21,6 +22,10 @@ export type CategoryOperation = {
     id: string;
     label: string;
 } | {
+    type: "describe";
+    id: string;
+    description: string;
+} | {
     type: "reorder";
     ids: string[];
 } | {
@@ -37,6 +42,11 @@ export function changeCategories(entries: CategoryEntry[], op: CategoryOperation
         throw Error("Category not found.");
     if (op.type === "delete")
         return entries.filter(e => e.id !== op.id);
+    if (op.type === "describe") {
+        const description = op.description.trim();
+        if (description.length > 200) throw Error("Description must be 200 characters or fewer.");
+        return entries.map(e => e.id === op.id ? { ...e, description } : e);
+    }
     const label = op.label.trim();
     if (!label || label.length > 80)
         throw Error("Use a category name between 1 and 80 characters.");

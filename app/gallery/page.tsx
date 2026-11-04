@@ -7,8 +7,8 @@ import { WhatsAppCta } from "@/components/WhatsAppCta";
 import { getPublicLooksServer } from "@/lib/public-looks-server";
 
 export const metadata: Metadata = {
-  title: "Lookbook",
-  description: "Browse KEO Hairven hair lookbook inspiration and clearly labelled real work, then ask about a look on WhatsApp.",
+  title: "Gallery",
+  description: "Browse KEO Hairven hair gallery inspiration and clearly labelled real work, then ask about a look on WhatsApp.",
   alternates: { canonical: "/gallery" },
 };
 
@@ -22,9 +22,9 @@ export default async function GalleryPage() {
       <main id="main-content">
         <section className="section gallery-heading-section">
           <div className="gallery-pagehead">
-            <div className="eyebrow">THE LOOKBOOK</div>
+            <div className="eyebrow">THE GALLERY</div>
             <h1>Find your next <em>obsession.</em></h1>
-            <p>Browse hair inspiration. Lookbook photos are not confirmed available products.</p>
+            <p>Browse hair inspiration. Gallery photos are not confirmed available products.</p>
           </div>
         </section>
         <section className="section gallery-browse-section">

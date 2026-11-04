@@ -9,7 +9,7 @@ import { usePublicBusiness } from "@/components/PublicBusinessProvider";
 import { useMotionPreference } from "@/components/MotionProvider";
 import { generalEnquiryFor } from "@/lib/site";
 
-const links = [["Shop", "/products"], ["Collections", "/collections"], ["Lookbook", "/gallery"], ["Our story", "/about"], ["Contact", "/contact"]] as const;
+const links = [["Shop", "/products"], ["Collections", "/collections"], ["Gallery", "/gallery"], ["Our story", "/about"], ["Contact", "/contact"]] as const;
 
 export function SiteHeader() {
   const business = usePublicBusiness();

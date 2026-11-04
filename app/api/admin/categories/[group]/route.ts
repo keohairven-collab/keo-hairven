@@ -30,10 +30,12 @@ export async function POST(request: NextRequest, ctx: {
         return noStoreJson({ message: "Unknown group." }, { status: 404 });
     try {
         const body = await request.json();
-        if (!Number.isInteger(body.expectedRevision) || !["create", "rename", "reorder", "delete"].includes(body.operation?.type))
+        if (!Number.isInteger(body.expectedRevision) || !["create", "rename", "describe", "reorder", "delete"].includes(body.operation?.type))
             throw Error("Invalid category request.");
         const registry = await mutateCategoryRegistry(group, body.expectedRevision, body.operation as CategoryOperation, auth.session);
         revalidatePath("/", "layout");
+        revalidatePath("/collections");
+        revalidatePath("/products");
         return noStoreJson(registry);
     }
     catch (e) {

@@ -1,4 +1,5 @@
 import {getStarterSuppressions} from "@/lib/categories-server";
+import { normaliseHomeSectionOrder, normaliseMoodMode, normaliseMoodSeconds } from "@/lib/home-sections";
 import "server-only";
 import { FieldValue } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
@@ -24,6 +25,15 @@ function fromContentDoc(raw: Record<string, any> | undefined): AdminContentDraft
     showNailEditorial: raw.showNailEditorial !== false,
     showCollection: raw.showCollection !== false,
     showHowItWorks: raw.showHowItWorks !== false,
+    showCollections: raw.showCollections !== false,
+    showManifesto: raw.showManifesto !== false,
+    homeSectionOrder: normaliseHomeSectionOrder(raw.homeSectionOrder),
+    moodMode: normaliseMoodMode(raw.moodMode),
+    moodIntervalSeconds: normaliseMoodSeconds(raw.moodIntervalSeconds),
+    moodEyebrow: typeof raw.moodEyebrow === "string" ? raw.moodEyebrow : defaultAdminContentDraft.moodEyebrow,
+    moodHeadingLead: typeof raw.moodHeadingLead === "string" ? raw.moodHeadingLead : defaultAdminContentDraft.moodHeadingLead,
+    moodHeadingEmphasis: typeof raw.moodHeadingEmphasis === "string" ? raw.moodHeadingEmphasis : defaultAdminContentDraft.moodHeadingEmphasis,
+    moodIntro: typeof raw.moodIntro === "string" ? raw.moodIntro : defaultAdminContentDraft.moodIntro,
     homeHeroMediaId: typeof raw.homeHeroMediaId === "string" ? raw.homeHeroMediaId : defaultAdminContentDraft.homeHeroMediaId,
     aboutHeadingLead: typeof raw.aboutHeadingLead === "string" ? raw.aboutHeadingLead : defaultAdminContentDraft.aboutHeadingLead,
     aboutHeadingEmphasis: typeof raw.aboutHeadingEmphasis === "string" ? raw.aboutHeadingEmphasis : defaultAdminContentDraft.aboutHeadingEmphasis,

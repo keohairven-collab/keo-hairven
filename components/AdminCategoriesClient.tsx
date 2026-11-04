@@ -35,7 +35,7 @@ export function AdminCategoriesClient({ initial, role }: {
             <header className="admin-overview-head admin-category-heading">
                 <div className="eyebrow">CATALOGUE ORGANISATION</div>
                 <h1>Categories</h1>
-                <p>Name your collections and choose the order customers see them.</p>
+                <p>Product categories power the live Collections page and homepage spotlight. Rename, describe or reorder categories here; category images come directly from published products.</p>
             </header>
             {error && <div role="alert" className="admin-category-error"><p>{error}</p><button type="button" className="button button-outline button-small" onClick={() => window.location.reload()}>Refresh categories</button></div>}
             {groups.map(group => (
@@ -43,7 +43,7 @@ export function AdminCategoriesClient({ initial, role }: {
                     <div className="admin-category-panel-heading">
                         <div>
                             <h2 id={`categories-${group.group}`}>{group.group === "products" ? "Product categories" : "Gallery categories"}</h2>
-                            <p>{group.group === "products" ? "Shown in product editors and storefront filters." : "Shown in gallery editors and public gallery filters."}</p>
+                            <p>{group.group === "products" ? "Each published product assigned to a category contributes its own photos to the collection slideshow." : "Shown in gallery editors and public gallery filters."}</p>
                         </div>
                         <span>{group.entries.length} {group.entries.length === 1 ? "category" : "categories"}</span>
                     </div>
@@ -65,6 +65,10 @@ export function AdminCategoriesClient({ initial, role }: {
                                         <input aria-label={`Category name: ${entry.label}`} maxLength={80} required disabled={busy} value={value} onChange={e => setNames(v => ({ ...v, [key]: e.target.value }))} />
                                         <button type="submit" className="button button-outline button-small" disabled={busy || value.trim() === entry.label || !value.trim()}>Save</button>
                                     </form>
+                                    {group.group === "products" && <form className="admin-category-description" onSubmit={e => { e.preventDefault(); void save(group, { type: "describe", id: entry.id, description: names[`desc-${key}`] ?? entry.description ?? "" }); }}>
+                                      <label>Collection description (optional)<input value={names[`desc-${key}`] ?? entry.description ?? ""} onChange={(event) => setNames((prev) => ({ ...prev, [`desc-${key}`]: event.target.value }))} maxLength={200} placeholder="e.g. Sleek hair for polished, everyday looks" disabled={busy} /></label>
+                                      <button type="submit" className="button button-outline button-small" disabled={busy || (names[`desc-${key}`] ?? entry.description ?? "").trim() === (entry.description ?? "").trim()}>Save description</button>
+                                    </form>}
                                     <div className="admin-category-controls">
                                         <div className="admin-category-order" role="group" aria-label={`Reorder ${entry.label}`}>
                                             {[-1, 1].map(offset => (
@@ -89,7 +93,7 @@ export function AdminCategoriesClient({ initial, role }: {
                             );
                         })}
                     </ol>
-                    <p className="admin-category-help">Use the arrows to change the display order. Save a name after editing it.{role === "owner" ? " Reassign items before deleting a category." : " Only owners can delete categories."}</p>
+                    <p className="admin-category-help">Use the arrows to choose the collection display order. Change a name or description here; change imagery by publishing different product photos.{role === "owner" ? " Reassign items before deleting a category." : " Only owners can delete categories."}</p>
                 </section>
             ))}
         </div>

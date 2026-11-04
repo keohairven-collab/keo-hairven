@@ -1,4 +1,5 @@
 import type { FaqItem } from "@/lib/faqs";
+import { HOME_SECTION_ORDER, normaliseHomeSectionOrder, normaliseMoodMode, normaliseMoodSeconds, type HomeSectionKey } from "@/lib/home-sections";
 
 export type SiteContentMedia = {
   id?: string;
@@ -21,6 +22,15 @@ export type PublicSiteContent = {
   showNailEditorial: boolean;
   showCollection: boolean;
   showHowItWorks: boolean;
+  showCollections: boolean;
+  showManifesto: boolean;
+  homeSectionOrder: HomeSectionKey[];
+  moodMode: "auto" | "click";
+  moodIntervalSeconds: number;
+  moodEyebrow: string;
+  moodHeadingLead: string;
+  moodHeadingEmphasis: string;
+  moodIntro: string;
   homeHeroMedia: SiteContentMedia;
   aboutHeadingLead: string;
   aboutHeadingEmphasis: string;
@@ -66,6 +76,15 @@ export const defaultPublicSiteContent: PublicSiteContent = {
   showNailEditorial: true,
   showCollection: true,
   showHowItWorks: true,
+  showCollections: true,
+  showManifesto: true,
+  homeSectionOrder: [...HOME_SECTION_ORDER],
+  moodMode: "auto",
+  moodIntervalSeconds: 7,
+  moodEyebrow: "A LOOK FOR EVERY YOU",
+  moodHeadingLead: "Find your",
+  moodHeadingEmphasis: "mood.",
+  moodIntro: "Find your style among our published hair categories. Each image comes from the collection's products.",
   homeHeroMedia: {
     id: DEFAULT_HOME_HERO_MEDIA_ID,
     kind: "video",
@@ -109,6 +128,15 @@ export const defaultAdminContentDraft: AdminContentDraft = {
   showNailEditorial: true,
   showCollection: true,
   showHowItWorks: true,
+  showCollections: defaultPublicSiteContent.showCollections,
+  showManifesto: defaultPublicSiteContent.showManifesto,
+  homeSectionOrder: [...HOME_SECTION_ORDER],
+  moodMode: defaultPublicSiteContent.moodMode,
+  moodIntervalSeconds: defaultPublicSiteContent.moodIntervalSeconds,
+  moodEyebrow: defaultPublicSiteContent.moodEyebrow,
+  moodHeadingLead: defaultPublicSiteContent.moodHeadingLead,
+  moodHeadingEmphasis: defaultPublicSiteContent.moodHeadingEmphasis,
+  moodIntro: defaultPublicSiteContent.moodIntro,
   homeHeroMediaId: DEFAULT_HOME_HERO_MEDIA_ID,
   aboutHeadingLead: defaultPublicSiteContent.aboutHeadingLead,
   aboutHeadingEmphasis: defaultPublicSiteContent.aboutHeadingEmphasis,
@@ -140,6 +168,15 @@ export function sanitiseContentDraft(input: Partial<AdminContentDraft>): Omit<Ad
     showNailEditorial: input.showNailEditorial !== false,
     showCollection: input.showCollection !== false,
     showHowItWorks: input.showHowItWorks !== false,
+    showCollections: input.showCollections !== false,
+    showManifesto: input.showManifesto !== false,
+    homeSectionOrder: normaliseHomeSectionOrder(input.homeSectionOrder),
+    moodMode: normaliseMoodMode(input.moodMode),
+    moodIntervalSeconds: normaliseMoodSeconds(input.moodIntervalSeconds),
+    moodEyebrow: clean(input.moodEyebrow, 80, defaultAdminContentDraft.moodEyebrow),
+    moodHeadingLead: clean(input.moodHeadingLead, 90, defaultAdminContentDraft.moodHeadingLead),
+    moodHeadingEmphasis: clean(input.moodHeadingEmphasis, 60, defaultAdminContentDraft.moodHeadingEmphasis),
+    moodIntro: clean(input.moodIntro, 340, defaultAdminContentDraft.moodIntro),
     homeHeroMediaId: clean(input.homeHeroMediaId, 120, DEFAULT_HOME_HERO_MEDIA_ID),
     aboutHeadingLead: clean(input.aboutHeadingLead, 120, defaultAdminContentDraft.aboutHeadingLead),
     aboutHeadingEmphasis: clean(input.aboutHeadingEmphasis, 70, defaultAdminContentDraft.aboutHeadingEmphasis),
