@@ -1,3 +1,5 @@
+import { House } from "@/components/house/House";
+import { galleryBays } from "@/lib/house";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GalleryExplorer, GallerySkeleton } from "@/components/GalleryExplorer";
@@ -15,7 +17,8 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function GalleryPage() {
+export default async function GalleryPage({ searchParams }: { searchParams: Promise<{ work?: string }> }) {
+  const { work } = await searchParams;
   const looks = await getPublicLooksServer();
   // Lead with the same portrait featured in the home edit when still published.
   const lead = looks.find((look) => look.slug === "look-sp2dml" && !look.generated);
@@ -24,12 +27,13 @@ export default async function GalleryPage() {
     <>
       <SiteHeader />
       <main id="main-content">
-        <section className="shop-title">
+        <House page="gallery" bays={galleryBays(ordered)} piece={work} />
+        <section className="shop-title" id="gallery-index">
           <div>
             <div className="keo-kicker">The KEO edit</div>
-            <h1>
+            <h2>
               The <em>gallery.</em>
-            </h1>
+            </h2>
           </div>
           <p>
             Save a style for inspiration or ask us about a similar piece. Gallery looks may differ from

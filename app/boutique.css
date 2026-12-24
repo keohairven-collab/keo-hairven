@@ -313,27 +313,27 @@ body:has(.site-header) .muse-launcher .muse-spark {
   transform: rotate(45deg);
   background: currentColor;
 }
-body:has(.site-header) .film-copy h1 {
+body:has(.site-header) .film-copy h2 {
   font-size: clamp(54px, 7vw, 114px);
   letter-spacing: -0.062em;
   line-height: 1.06;
   text-wrap: initial;
   overflow-wrap: anywhere;
 }
-.film-copy h1 > span {
+.film-copy h2 > span {
   display: block;
   margin: -0.13em -0.12em;
   padding: 0.13em 0.12em;
   overflow: hidden;
 }
-.film-copy h1 > span > span {
+.film-copy h2 > span > span {
   display: block;
   animation: unveil 0.96s 0.08s var(--move) both;
 }
-.film-copy h1 > span:nth-child(2) > span {
+.film-copy h2 > span:nth-child(2) > span {
   animation-delay: 0.19s;
 }
-body:has(.site-header) .film-copy h1 em {
+body:has(.site-header) .film-copy h2 em {
   color: #f0d0af;
 }
 body:has(.site-header) .film-copy p {
@@ -396,7 +396,6 @@ body:has(.site-header) .film-actions .button {
   letter-spacing: 0.06em;
 }
 .shot-steps button,
-.hall-arrow,
 .zoom-close {
   background: transparent;
   border: 1px solid #fff7e77a;
@@ -408,8 +407,7 @@ body:has(.site-header) .film-actions .button {
   cursor: pointer;
   transition: 0.3s var(--move);
 }
-.shot-steps button:first-child svg,
-.hall-prev svg {
+.shot-steps button:first-child svg {
   transform: rotate(180deg);
 }
 .shot-line {
@@ -433,7 +431,6 @@ body:has(.site-header) .film-actions .button {
   transform: translate(2px, -2px);
 }
 .keo-cinema .shot-steps button:hover,
-.hall-arrow:hover,
 .zoom-close:hover {
   color: var(--ink);
   background: var(--paper);
@@ -545,7 +542,7 @@ body:has(.site-header) :is(.keo-cinema, .over-film:not(.is-scrolled), .boutique-
     gap: 10px;
     font-size: 9px;
   }
-  body:has(.site-header) .film-copy h1 {
+  body:has(.site-header) .film-copy h2 {
     font-size: clamp(42px, 12.5vw, 76px);
     line-height: 1.06;
   }
@@ -968,45 +965,20 @@ body:has(.site-header) .product-browse-section {
   }
 }
 
-/* A continuous ring of 20° bays. Each bay shares one rendered, empty set.
-   Real product photography lives on its own plane above each plinth. */
-.keo-boutique,
+/* Home editorial index */
 .hall-preview {
-  background: radial-gradient(ellipse at 50% 35%, #492919, #21130e 80%);
-  color: #fff6ec;
-  overflow: hidden;
+  background:radial-gradient(ellipse at 50% 35%, #492919, #21130e 80%);
+  color:#fff6ec;
+  overflow:hidden;
+  padding-inline:var(--wrap);
 }
-.keo-boutique {
-  min-height: calc(100svh - var(--nav));
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.boutique-head,
-.hall-deck,
-.hall-preview .hall-heading,
-.shelf-categories {
-  padding-inline: var(--wrap);
-}
-.boutique-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-block: 24px 6px;
-}
-body:has(.site-header) .boutique-head h1 {
-  font-size: clamp(40px, 3.6vw, 64px);
-  color: inherit;
-  line-height: 1.08;
-}
-body:has(.site-header) :is(.keo-boutique, .hall-preview) :is(h2, h3, .text-link) {
+body:has(.site-header) .hall-preview :is(h2, h3, .text-link) {
   color: inherit;
 }
-body:has(.site-header) :is(.keo-boutique, .hall-preview) :is(em, .eyebrow, p) {
+body:has(.site-header) .hall-preview :is(em, .eyebrow, p) {
   color: #e9cbb0;
 }
-body:has(.site-header) :is(.keo-boutique, .hall-preview) .text-link {
+body:has(.site-header) .hall-preview .text-link {
   border-color: #d4bbac99;
   gap: 8px;
   font-size: 13px;
@@ -1014,302 +986,6 @@ body:has(.site-header) :is(.keo-boutique, .hall-preview) .text-link {
 body:has(.site-header) .hall-preview .hall-heading {
   padding-block: clamp(52px, 6vw, 94px) 44px;
   margin: 0;
-}
-.shelf-categories {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 2.1vw, 32px);
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-block: 5px 15px;
-}
-.shelf-categories a {
-  position: relative;
-  white-space: nowrap;
-  line-height: 44px;
-  color: #e5c9b2;
-  font-size: 13px;
-}
-.shelf-categories a:is(:hover, [aria-current]) {
-  color: white;
-}
-.shelf-categories a[aria-current]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 3px;
-  height: 1px;
-  background: currentColor;
-}
-.hall-view {
-  --bay: clamp(max(24vw, 300px), calc(75svh - 296px), min(42vw, 590px));
-  --radius: calc(var(--bay) * 2.83564);
-  width: 100%;
-  height: calc(var(--bay) * 4 / 3);
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: radial-gradient(ellipse at center, #5c3924, #130a06 70%);
-  perspective: calc(var(--bay) * 4.5);
-  cursor: grab;
-  touch-action: pan-y pinch-zoom;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.hall-preview .hall-view {
-  --bay: clamp(350px, 31vw, 580px);
-}
-.hall-view::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, #180a03a6, transparent 25% 75%, #180a03a6);
-}
-.hall-track {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  width: var(--bay);
-  left: calc(50% - var(--bay) * 0.5);
-  transform-style: preserve-3d;
-  transition: transform 0.95s var(--move);
-}
-.hall-view[data-dragging] .hall-track {
-  transition: none;
-}
-.shop-bay {
-  position: absolute;
-  inset: 0 -1px;
-  backface-visibility: hidden;
-  background: #79492b url(/assets/brand/boutique-bay.webp) center/100% 100%;
-}
-.shop-bay > :is(a, button),
-.bay-logo {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  background: none;
-}
-.shop-bay > a:focus-visible {
-  outline: 2px solid #fff8ed;
-  outline-offset: -5px;
-}
-.hall-view[data-dragging] * {
-  cursor: grabbing;
-}
-.shop-portrait {
-  position: absolute;
-  display: block;
-  width: 54%;
-  left: 23%;
-  bottom: 24%;
-  height: 55%;
-  overflow: hidden;
-  border-radius: 50% 50% 4px 4px / 36% 36% 4px 4px;
-  border: 2px solid #e5b577;
-  background: #3c2418;
-  box-shadow:
-    0 0 0 2px #71451d,
-    0 9px 7px -5px #100500,
-    0 16px 40px #2d1006bd,
-    0 -9px 25px #fff1ca4d;
-}
-.shop-portrait img {
-  pointer-events: none;
-  transition: transform 1.1s var(--move);
-}
-@media (hover: hover) {
-  .shop-bay > a:hover .shop-portrait img {
-    transform: scale(1.07);
-  }
-}
-.shelf-missing,
-.bay-logo {
-  display: grid;
-  place-items: center;
-  color: #fff3e5;
-  font-size: 12px;
-}
-.shelf-missing {
-  height: 100%;
-}
-.bay-logo img {
-  filter: sepia(1) brightness(3);
-  max-width: 54%;
-}
-.shop-bay::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: #180a03;
-  pointer-events: none;
-  opacity: 0.65;
-  transition: opacity 0.8s;
-}
-.shop-bay[data-distance="0"]::after {
-  opacity: 0;
-}
-.shop-bay[data-distance="1"]::after {
-  opacity: 0.17;
-}
-.hall-deck {
-  display: grid;
-  grid-template-columns: 1fr minmax(280px, 1.5fr) 1fr;
-  align-items: center;
-  gap: 24px;
-  min-height: 130px;
-  padding-block: 24px 32px;
-}
-.hall-controls,
-.hall-action {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.hall-controls {
-  justify-self: start;
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  font-variant-numeric: tabular-nums;
-}
-.hall-controls i {
-  font-style: normal;
-  color: #c39973;
-  margin: 0 4px;
-}
-.hall-action {
-  justify-self: end;
-}
-.hall-item {
-  text-align: center;
-}
-body:has(.site-header) .hall-item h3 {
-  font-size: clamp(25px, 2.25vw, 38px);
-  line-height: 1.11;
-  animation: rise 0.7s var(--move) both;
-  text-wrap: balance;
-}
-.hall-item > span {
-  display: block;
-  margin-top: 7px;
-  font-size: 15px;
-  color: #ecc9a6;
-}
-body:has(.site-header) .hall-action .button {
-  background: #fcf5ee;
-  color: var(--ink);
-  border-color: transparent;
-  white-space: nowrap;
-}
-body:has(.site-header) .hall-action .button:hover {
-  background: #e7c6a6;
-}
-@media (max-width: 1023px) {
-  .hall-deck {
-    grid-template-columns: 1fr auto;
-    gap: 20px 8px;
-  }
-  .hall-item {
-    grid-column: 1/-1;
-    grid-row: 1;
-    min-height: 74px;
-    display: grid;
-    align-content: center;
-    justify-self: center;
-    max-width: 570px;
-  }
-  .hall-view,
-  .hall-preview .hall-view {
-    --bay: clamp(295px, 48vw, 430px);
-  }
-  .hall-controls,
-  .hall-action {
-    gap: 10px;
-  }
-}
-@media (max-width: 640px) {
-  .boutique-head {
-    padding-block: 24px 2px;
-  }
-  body:has(.site-header) .boutique-head h1 {
-    font-size: clamp(31px, 9.3vw, 46px);
-  }
-  body:has(.site-header) .boutique-head .text-link {
-    font-size: 12px;
-  }
-  .shelf-categories {
-    padding-block: 6px 15px;
-    gap: 21px;
-  }
-  .hall-view,
-  .hall-preview .hall-view {
-    --bay: clamp(225px, min(72vw, calc(75svh - 288px)), 365px);
-  }
-  .hall-preview .hall-view {
-    --bay: 74vw;
-  }
-  .hall-view::after {
-    background: linear-gradient(90deg, #180a0366, transparent 15% 85%, #180a0366);
-  }
-  body:has(.site-header) .hall-preview .hall-heading {
-    padding-block: 46px 28px;
-  }
-  .hall-deck {
-    padding-block: 15px 70px;
-    gap: 18px 6px;
-  }
-  .hall-controls,
-  .hall-action {
-    gap: 8px;
-  }
-  .hall-controls {
-    font-size: 10px;
-    letter-spacing: 0;
-  }
-  .hall-controls i {
-    margin: 0;
-  }
-  .hall-controls button {
-    width: 44px;
-    height: 44px;
-  }
-  .hall-action .keo-heart {
-    position: absolute;
-    top: 12px;
-    right: var(--gutter);
-    border-color: #fff6;
-  }
-  .boutique-room {
-    position: relative;
-  }
-  body:has(.site-header) .hall-action .button {
-    font-size: 12px;
-    padding: 9px 15px;
-    min-height: 46px;
-    gap: 10px;
-  }
-  .hall-item > span {
-    font-size: 14px;
-  }
-}
-@media (max-width: 375px) {
-  .hall-controls {
-    gap: 4px;
-  }
-  .hall-action svg {
-    display: none;
-  }
-  .hall-action .keo-heart svg {
-    display: block;
-  }
-  .hall-preview .hall-controls > span {
-    display: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.site-header) {
@@ -1322,13 +998,10 @@ body:has(.site-header) .hall-action .button:hover {
     scroll-behavior: auto !important;
   }
 }
-.hall-controls .hall-arrow,
 .zoom-close {
   color: #fff8ec;
 }
-.hall-controls .hall-arrow:hover {
-  color: var(--ink);
-}
+
 
 /* Editorial portraits, collection edits and device favourites. */
 body:has(.site-header) :is(.collections-browse-section, .gallery-browse-section, .saved-pieces) {
@@ -1712,15 +1385,9 @@ body:has(.site-header) :is(.about-heading-section, .faq-heading-section, .contac
   body:has(.site-header) .menu-overlay {
     z-index: 100;
   }
-  .hall-deck {
-    padding-bottom: 34px;
-  }
+
 }
-@media (min-width: 1024px) {
-  .hall-action {
-    margin-right: max(0px, 92px - var(--gutter));
-  }
-}
+
 @media (max-width: 420px) {
   .film-rail .shot-link {
     max-width: 40%;

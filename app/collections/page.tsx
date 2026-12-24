@@ -39,6 +39,14 @@ export default async function CollectionsPage() {
         <section className="section collections-browse-section" aria-label="Hair product collections">
           {collections.length ? (
             <>
+              <nav className="collection-directory" aria-label="Jump to a shelf">
+                {collections.map((c, i) => (
+                  <Link prefetch={false} key={c.id} href={"/boutique?category=" + encodeURIComponent(c.id)}>
+                    <small>{String(i + 1).padStart(2, "0")}</small>
+                    {c.title} <ShopIcon name="diagonal" size={14} />
+                  </Link>
+                ))}
+              </nav>
               <CollectionCards collections={collections} full />
               <p className="editorial-disclosure">
                 Please confirm current prices and availability with us before ordering.

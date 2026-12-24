@@ -1,0 +1,876 @@
+/* The store and the exhibition share controls, but have different floor plans. */
+.house,
+.house-empty {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100vh;
+  height: 100svh;
+  min-height: 510px;
+  background: #25140e;
+  color: #fff8ec;
+  --edge: clamp(18px, 3.5vw, 72px);
+  --base: clamp(25px, 5.5svh, 68px);
+  --glass: #25150eca;
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+.house-empty {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 16px;
+  height: 60svh;
+}
+.house-empty h1 {
+  font-size: 64px;
+}
+.house.museum {
+  background: #102426;
+  --glass: #0b2024cf;
+}
+.house canvas,
+.house-fallback,
+.house:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.house canvas {
+  display: block;
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+  opacity: 0;
+  outline-offset: -6px;
+}
+.house[data-render="ready"] canvas {
+  opacity: 1;
+  animation: roomLight 0.68s ease-out;
+}
+@keyframes roomLight {
+  from {
+    filter: brightness(0.48);
+  }
+  to {
+    filter: brightness(1);
+  }
+}
+.house:after {
+  content: "";
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, #160c0787, transparent 26%, transparent 62%, #11080638 74%, #0f0905e6 100%),
+    radial-gradient(ellipse at center, transparent 53%, #170b054d 99%);
+}
+.house.museum:after {
+  background: linear-gradient(#06141899, transparent 30%, transparent 58%, #04161aee);
+}
+body:has(.house) .site-header.over-film:not(.is-scrolled) {
+  background: linear-gradient(#160f0bd1, #1e120e66);
+  backdrop-filter: blur(12px);
+}
+.house :where(button, a),
+.house-index button {
+  cursor: pointer;
+  color: inherit;
+}
+.house :where(button, a):focus-visible,
+.house-index button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.house-tools,
+.house-controls,
+.house-title,
+.house-steps,
+.house-tray {
+  position: absolute;
+  z-index: 2;
+}
+.house-tools {
+  left: var(--edge);
+  right: var(--edge);
+  top: calc(var(--nav) + 19px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none;
+}
+.house-tools > * {
+  pointer-events: auto;
+}
+.house-tools > div,
+.house-controls > div,
+.house-steps,
+.tray-line,
+.tray-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.house-pill,
+.house-circle,
+.house-main,
+.tray-actions button,
+.house-index > div button {
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid #fff7e782;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  height: 46px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    transform 0.2s;
+}
+.house-pill {
+  padding: 0 18px;
+}
+.house-circle,
+.tray-actions button,
+.house-index > div button {
+  width: 46px;
+  padding: 0;
+  flex-shrink: 0;
+}
+.house-main {
+  background: #fff6e7;
+  color: #351b10;
+  height: 52px;
+  padding: 0 26px;
+  font-size: 14px;
+}
+.house :where(.house-main, .house-circle, .house-pill, .tray-actions button):hover {
+  transform: translateY(-2px);
+  background: #e9c697;
+  color: #28160f;
+}
+.house .west svg {
+  transform: rotate(180deg);
+}
+.house .north svg {
+  transform: rotate(-90deg);
+}
+.house .south svg {
+  transform: rotate(90deg);
+}
+.house .west {
+  display: inline-flex;
+}
+.house-title {
+  pointer-events: none;
+  bottom: var(--base);
+  left: var(--edge);
+  font: 500 clamp(52px, 5.35vw, 108px)/0.98 var(--serif);
+  letter-spacing: -0.05em;
+  text-shadow: 0 1px 20px #1e0d02;
+}
+.house-title small,
+.tray-description small,
+.house-index b small,
+.house-edit small,
+.collection-directory small {
+  display: block;
+  font:
+    600 10px/1.45 Manrope,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.house-title small {
+  margin-bottom: 11px;
+  letter-spacing: 0.23em;
+}
+.house-title em {
+  font-weight: 400;
+}
+.house-controls {
+  bottom: var(--base);
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.house-controls > p {
+  font-size: 12px;
+  line-height: 1.4;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 5px #000,
+    0 0 10px #1a0c07;
+  margin: 0 auto 14px;
+}
+.house-steps {
+  right: max(104px, calc(var(--edge) + 65px));
+  bottom: var(--base);
+}
+.house-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.house-tray {
+  width: min(480px, calc(100% - 32px));
+  left: 50%;
+  bottom: clamp(14px, 3.6vh, 42px);
+  transform: translateX(-50%);
+  background: var(--glass);
+  backdrop-filter: blur(24px);
+  border: 1px solid #ffedcf6e;
+  box-shadow: 0 22px 52px #12090555;
+  padding: 15px 18px;
+  border-radius: 19px;
+  animation: tray-in 0.38s var(--move);
+}
+@keyframes tray-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 15px);
+  }
+}
+.tray-line {
+  gap: 15px;
+}
+.tray-line .tray-photo {
+  width: 66px;
+  height: 83px;
+  flex: none;
+  background: #442913;
+  color: white;
+}
+.tray-photo img,
+.house-index img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 5px;
+}
+.tray-description {
+  min-width: 0;
+  flex: 1;
+}
+.tray-description small {
+  font-size: 9px;
+  color: #f4dbba;
+  letter-spacing: 0.14em;
+}
+.tray-description > a {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 500 23px/1 var(--serif);
+  margin: 4px 0;
+}
+.tray-description > strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+.tray-actions {
+  justify-content: space-between;
+  border-top: 1px solid #fff4df38;
+  margin-top: 13px;
+  padding-top: 12px;
+  gap: 6px;
+}
+.tray-actions .house-main {
+  font-size: 13px;
+  height: 44px;
+  padding: 0 18px;
+}
+.tray-actions button {
+  width: 44px;
+  height: 44px;
+  background: none;
+}
+.tray-all {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  display: inline-grid;
+  place-items: center;
+  flex: 1;
+  min-height: 44px;
+}
+.house-index.keo-dialog {
+  width: min(520px, 94vw);
+  border-radius: 16px;
+  max-height: 87svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--ink);
+  padding: 0 24px 20px;
+}
+.house-index > div {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #faf7f2;
+  padding: 19px 0;
+  z-index: 1;
+}
+.house-index h2 {
+  font-size: 43px;
+}
+.house-index > div button {
+  background: transparent;
+  border-color: #6c3a2652;
+}
+.house-index nav button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  border: 0;
+  border-top: 1px solid #6948373b;
+  padding: 10px 0;
+  background: transparent;
+  text-align: left;
+}
+.house-index nav button:is(:hover, [aria-current="true"]) {
+  background: #e7d3bd66;
+}
+.house-index nav button span {
+  font-size: 10px;
+}
+.house-index nav b {
+  flex: 1;
+  font:
+    500 25px/1.06 "Cormorant Garamond",
+    Georgia,
+    serif;
+}
+.house-index nav img {
+  width: 46px;
+  height: 54px;
+}
+.house-index nav small {
+  font-size: 9px;
+  margin-top: 5px;
+  color: var(--muted);
+}
+.house-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3%;
+  background: radial-gradient(ellipse at top, #ba8659, #452719 52%, #221009);
+}
+.museum .house-fallback {
+  background: radial-gradient(ellipse at top, #426768, #162e33 73%);
+}
+.house-fallback button {
+  width: min(24vw, 30svh);
+  height: min(34vw, 43svh);
+  background: #442913;
+  outline: 1px solid #e8bb78;
+  outline-offset: 6px;
+  border: 5px solid #a7804f;
+  box-shadow: 0 18px 42px #10080588;
+  padding: 0;
+  overflow: hidden;
+}
+.house-fallback button:nth-child(2),
+.inspecting .house-fallback button {
+  transform: translateY(-6%) scale(1.08);
+}
+.house-fallback img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.inspecting .house-fallback button {
+  margin-top: -10svh;
+}
+@media (max-width: 1050px) {
+  .house-steps {
+    right: var(--edge);
+  }
+  .house-title {
+    font-size: 48px;
+  }
+  .house-controls > div {
+    gap: 7px;
+  }
+}
+@media (max-width: 900px) and (orientation: portrait), (max-width: 760px) {
+  .house {
+    --base: max(22px, env(safe-area-inset-bottom));
+    --edge: 16px;
+  }
+  .house-controls > p {
+    font-size: 12px;
+    margin-bottom: 12px;
+  }
+  .house-title {
+    width: 100%;
+    text-align: center;
+    left: 0;
+    bottom: calc(var(--base) + 101px);
+    font-size: clamp(44px, 12vw, 65px);
+  }
+  .house-title small {
+    font-size: 9px;
+    margin-bottom: 9px;
+  }
+  .house-steps {
+    right: var(--edge);
+    top: calc(var(--nav) + 70px);
+    bottom: auto;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .house-circle,
+  .house-pill,
+  .house-index > div button {
+    height: 44px;
+    font-size: 12px;
+  }
+  .house-circle,
+  .house-index > div button {
+    width: 44px;
+  }
+  .house-main {
+    padding: 0 18px;
+    height: 48px;
+  }
+  .house-tools {
+    top: calc(var(--nav) + 14px);
+  }
+  .house-tray {
+    padding: 13px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .tray-line {
+    gap: 10px;
+  }
+  .tray-description > a {
+    font-size: 20px;
+  }
+  .tray-actions .house-main {
+    padding: 0 14px;
+  }
+  .tray-line .tray-photo {
+    width: 57px;
+    height: 76px;
+  }
+  .house-index.keo-dialog {
+    padding: 0 15px 15px;
+  }
+  .house-index nav button {
+    gap: 12px;
+  }
+  .house-index nav b {
+    font-size: 23px;
+  }
+  .house-fallback {
+    gap: 6%;
+  }
+  .house-fallback button {
+    width: 25%;
+    height: 38vw;
+    margin-top: -10svh;
+  }
+  .house.inspecting .house-fallback button {
+    width: 57vw;
+    height: min(79vw, 43svh);
+  }
+  .house:after {
+    background: linear-gradient(
+      to bottom,
+      #140b0755,
+      transparent 30%,
+      transparent 57%,
+      #120904db 88%,
+      #130905f5
+    );
+  }
+}
+@media (max-width: 390px) {
+  .tray-actions {
+    gap: 3px;
+  }
+  .tray-actions .house-main {
+    font-size: 12px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .tray-all {
+    font-size: 11px;
+  }
+  .house-pill {
+    padding-inline: 13px;
+  }
+  .tray-description small {
+    letter-spacing: 0.08em;
+  }
+}
+@media (max-height: 715px) and (orientation: portrait) {
+  .house-title {
+    font-size: 39px;
+    bottom: calc(var(--base) + 94px);
+  }
+  .house-title small {
+    display: none;
+  }
+  .house-steps {
+    flex-direction: row;
+  }
+}
+@media (max-height: 570px) and (orientation: landscape) {
+  .house {
+    min-height: 360px;
+    --base: 16px;
+  }
+  .house-tools {
+    top: calc(var(--nav) + 6px);
+  }
+  .house-title {
+    width: auto;
+    left: var(--edge);
+    bottom: var(--base);
+    font-size: 32px;
+  }
+  .house-title small,
+  .house-controls > p {
+    display: none;
+  }
+  .house-controls {
+    bottom: var(--base);
+  }
+  .house-steps {
+    bottom: var(--base);
+    top: auto;
+    flex-direction: row;
+  }
+  .house-tray {
+    left: auto;
+    right: 14px;
+    transform: none;
+    max-width: 320px;
+    padding: 10px;
+    animation: none;
+  }
+  .house-tray .tray-photo {
+    display: none;
+  }
+  .tray-description > a {
+    font-size: 19px;
+  }
+  .tray-actions {
+    margin-top: 7px;
+    padding-top: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .house * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.house-controls > p {
+  color: #fff9f0;
+}
+.house .tray-line .keo-heart {
+  color: #442913;
+}
+@media (min-width: 901px) and (max-width: 1320px) {
+  .house-title {
+    font-size: 4.4vw;
+  }
+  .house-controls .house-main {
+    padding-inline: 18px;
+  }
+}
+@media (min-width: 761px) and (max-width: 900px) and (orientation: landscape) {
+  .house-title {
+    font-size: 4vw;
+  }
+  .house-title small {
+    font-size: 8px;
+  }
+}
+
+/* Echo the suspended brass strands in the rooms that serve reading and enquiry. */
+body:has(.site-header)
+  :is(
+    .shop-title,
+    .about-heading-section,
+    .faq-heading-section,
+    .contact-heading-section,
+    .privacy-pagehead
+  ) {
+  --wall: #402217;
+  --wood: #875238;
+  isolation: isolate;
+  position: relative;
+  color: #fff6e9;
+  background:
+    linear-gradient(100deg, var(--wall) 10%, transparent 78%, var(--wall)),
+    repeating-linear-gradient(90deg, #1e100536, transparent 5px, #140c0729 8px),
+    linear-gradient(120deg, var(--wall) 55%, var(--wood));
+  border-bottom: 3px double #cfaf80;
+}
+body:has(.site-header)
+  :is(
+    .shop-title,
+    .about-heading-section,
+    .faq-heading-section,
+    .contact-heading-section,
+    .privacy-pagehead
+  )::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/assets/brand/filaments.svg) right center/auto 133% no-repeat;
+  opacity: 0.67;
+  mask-image: linear-gradient(90deg, transparent 40%, #000);
+}
+body:has(.site-header)
+  :is(.shop-title, .about-heading-section, .faq-heading-section, .contact-heading-section, .privacy-pagehead)
+  :is(h1, h2, .text-link, p) {
+  color: inherit;
+}
+body:has(.site-header)
+  :is(.shop-title, .about-heading-section, .faq-heading-section, .contact-heading-section, .privacy-pagehead)
+  :is(.keo-kicker, .eyebrow, em) {
+  color: #eed1af;
+}
+body:has(.site-header) .shop-title {
+  padding-block: clamp(35px, 4vw, 74px);
+  margin-bottom: 30px;
+  align-items: center;
+}
+body:has(.site-header) .shop-title .text-link {
+  background: #32190fe8;
+  border: 1px solid #dbb98c;
+  border-radius: 30px;
+  padding: 12px 20px;
+  margin: 0;
+  text-align: center;
+}
+body:has(.site-header) .shop-title .text-link:hover {
+  background: #ecd2b2;
+  color: var(--ink);
+}
+body:has(.site-header) :is(.contact-heading-section, .about-heading-section, .faq-heading-section) {
+  padding-inline: var(--wrap);
+  max-width: none;
+}
+body:has(.site-header) .privacy-section {
+  padding-block-start: 0;
+}
+body:has(.site-header) .privacy-pagehead {
+  padding: clamp(36px, 5vw, 72px) var(--gutter);
+  margin-inline: calc(var(--gutter) * -1);
+}
+body:has(.site-header) .faq-heading-section {
+  --wall: #342317;
+  --wood: #a78a64;
+}
+body:has(.site-header) .contact-heading-section {
+  --wall: #3b1b16;
+  --wood: #712f27;
+}
+body:has(.site-header) .contact-heading-section::before {
+  transform: scaleY(-1);
+}
+body:has(.site-header) #gallery-index {
+  --wall: #12292c;
+  --wood: #3b6567;
+  scroll-margin-top: var(--nav);
+}
+body:has(.site-header) #gallery-index::before {
+  opacity: 0.16;
+}
+body:has(.site-header) #gallery-index h2 {
+  font-size: clamp(51px, 5.4vw, 84px);
+}
+body:has(.site-header) :is(.product-detail-image, .look-media-stage) {
+  border: clamp(7px, 1.1vw, 18px) solid #492b1d;
+  outline: 1px solid #d7b071;
+  outline-offset: -5px;
+  box-shadow:
+    0 15px 28px -17px #27120588,
+    0 2px 0 #b58348,
+    0 4px 0 #2a170f;
+}
+body:has(.site-header) .look-media-stage {
+  border-color: #142e30;
+}
+body:has(.site-header) :is(.keo-photo, .edit-card-image, .look-portrait) {
+  box-shadow:
+    0 3px 0 #e3c18d,
+    0 5px 0 #523427,
+    0 20px 26px -22px #2a180dc7;
+}
+.return-to-shelf,
+.collection-directory,
+.collection-directory a,
+.house-edit nav a {
+  display: flex;
+  align-items: center;
+}
+.return-to-shelf {
+  gap: 8px;
+  font-size: 12px;
+  width: fit-content;
+  padding-block: 7px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #b78354;
+}
+.collection-directory {
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding-bottom: 28px;
+}
+.collection-directory a {
+  gap: 10px;
+  font-size: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #c3a57a;
+}
+.collection-directory small {
+  color: #906e50;
+}
+.collection-directory a:hover {
+  border-color: currentColor;
+}
+.house-edit {
+  display: grid;
+  grid-template-columns: 1fr 1.18fr;
+  align-items: center;
+  gap: 7%;
+  padding-bottom: clamp(44px, 7vw, 118px);
+}
+.house-edit .edit-card-image {
+  width: 100%;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  height: clamp(450px, 46vw, 770px);
+  animation: roomLight 0.5s ease-out;
+}
+.house-edit .edit-card-image .collection-media-stage {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.house-edit nav a {
+  color: #cfbda9;
+  font:
+    400 clamp(26px, 3vw, 52px)/1.1 "Cormorant Garamond",
+    Georgia,
+    serif;
+  letter-spacing: -0.035em;
+  gap: 18px;
+  border-top: 1px solid #fbdab837;
+  padding: clamp(13px, 1.35vw, 24px) 0;
+  transition:
+    padding 0.42s,
+    color 0.4s;
+}
+.house-edit nav a:last-child {
+  border-bottom: 1px solid #fbdab837;
+}
+.house-edit nav a.in-light {
+  padding-left: 13px;
+  color: white;
+  font-style: italic;
+}
+.house-edit nav a small:last-of-type {
+  margin-left: auto;
+}
+.house-edit nav svg {
+  opacity: 0.48;
+}
+.house-edit nav .in-light svg {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .house-edit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .house-edit .edit-card-image {
+    height: 95vw;
+    max-height: 560px;
+  }
+  .house-edit nav a {
+    gap: 12px;
+    font-size: clamp(24px, 7vw, 38px);
+  }
+  .house-edit nav a.in-light {
+    padding-left: 5px;
+  }
+  body:has(.site-header) .shop-title {
+    align-items: flex-start;
+    gap: 14px;
+    padding-block: 30px;
+    margin-bottom: 16px;
+  }
+  body:has(.site-header) .shop-title .text-link {
+    padding: 10px 15px;
+    font-size: 12px;
+  }
+  body:has(.site-header)
+    :is(
+      .shop-title,
+      .about-heading-section,
+      .faq-heading-section,
+      .contact-heading-section,
+      .privacy-pagehead
+    )::before {
+    opacity: 0.27;
+  }
+  .collection-directory {
+    gap: 5px 16px;
+  }
+  .collection-directory a {
+    font-size: 12px;
+    gap: 6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    body:has(.site-header) :is(.keo-grid, .look-grid, .live-collection-grid) > * {
+      animation: rise-onto-shelf linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+    @keyframes rise-onto-shelf {
+      from {
+        translate: 0 24px;
+      }
+      to {
+        translate: 0 0;
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 571px) {
+  .house-entrance:has([data-render="ready"]) {
+    height: 164svh;
+  }
+  .house-entrance .house {
+    position: sticky;
+    top: 0;
+  }
+}

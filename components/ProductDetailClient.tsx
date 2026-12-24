@@ -4,6 +4,7 @@ import { Heart } from "./Favourites";
 import { ModalDialog } from "./ModalDialog";
 import { ShopIcon } from "./ShopIcons";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import type { ProductDetailModel, ProductVariant } from "@/lib/products";
@@ -145,6 +146,9 @@ export function ProductDetailClient({
         </figure>
 
         <div className="product-detail-copy">
+          <Link className="return-to-shelf" href={"/boutique?piece=" + encodeURIComponent(product.id)}>
+            <ShopIcon name="room" size={16} /> View on the shelf <ShopIcon name="diagonal" size={14} />
+          </Link>
           <div className="detail-top">
             <div className="eyebrow">
               {product.hairTexture || product.productType || "The hair collection"}

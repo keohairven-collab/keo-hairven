@@ -55,7 +55,7 @@ export default async function LookDetailPage({ params }: { params: Promise<{ slu
       <main id="main-content">
         <section className="section look-detail-section">
           <nav className="look-breadcrumb" aria-label="Breadcrumb">
-            <Link href="/gallery">Gallery</Link>
+            <Link href={"/gallery?work=" + encodeURIComponent(look.id)}>View in the gallery</Link>
             <span aria-hidden="true"> / </span>
             <Link href={`/gallery?category=${look.category}`}>{look.categoryLabel}</Link>
             <span aria-hidden="true"> / </span>

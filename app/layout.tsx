@@ -10,6 +10,7 @@ import "./editorial.css";
 import "./muse.css";
 import "./studio.css";
 import "./boutique.css";
+import "./house.css";
 import { KeoMuse } from "@/components/KeoMuse";
 
 const siteUrl = getSiteUrl();

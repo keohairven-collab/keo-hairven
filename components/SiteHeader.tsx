@@ -53,11 +53,16 @@ export function SiteHeader() {
     [],
   );
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
+    const onScroll = () => {
+      const foyer = pathname === "/" ? document.querySelector(".house-entrance") : null;
+      setScrolled(
+        foyer ? foyer.getBoundingClientRect().bottom < window.innerHeight * 0.91 : window.scrollY > 32,
+      );
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [pathname]);
   useEffect(() => {
     if (!open) return;
     const previous = document.activeElement as HTMLElement | null;
@@ -123,7 +128,7 @@ export function SiteHeader() {
         Skip to content
       </a>
       <header
-        className={`site-header ${pathname === "/" ? "over-film" : ""} ${scrolled ? "is-scrolled" : ""}`}
+        className={`site-header ${["/", "/gallery", "/boutique"].includes(pathname) ? "over-film" : ""} ${scrolled ? "is-scrolled" : ""}`}
       >
         <nav className="desktop-nav" aria-label="Primary navigation">
           {links.slice(0, 4).map(([label, href]) => (

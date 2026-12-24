@@ -27,7 +27,15 @@ export default async function AboutPage() {
         <section className="section about-heading-section">
           <div className="about-pagehead">
             <div className="eyebrow">OUR STORY</div>
-            <h1>{headingLead.map((line, index) => <span key={`${line}-${index}`}>{line}<br /></span>)}<em>{content.aboutHeadingEmphasis}</em></h1>
+            <h1>
+              {headingLead.map((line, index) => (
+                <span key={`${line}-${index}`}>
+                  {line}
+                  <br />
+                </span>
+              ))}
+              <em>{content.aboutHeadingEmphasis}</em>
+            </h1>
             <p>{content.aboutIntro}</p>
           </div>
         </section>
@@ -38,23 +46,41 @@ export default async function AboutPage() {
 
             <div className="about-story-copy">
               <div className="eyebrow">{business.publicLocation.toUpperCase()}</div>
-              <h2>{content.aboutSectionLead}<br /><em>{content.aboutSectionEmphasis}</em></h2>
+              <h2>
+                {content.aboutSectionLead}
+                <br />
+                <em>{content.aboutSectionEmphasis}</em>
+              </h2>
               <p>{content.aboutBody1}</p>
               {content.aboutBody2 ? <p>{content.aboutBody2}</p> : null}
 
               <div className="about-story-links">
+                <Link href="/boutique" className="about-story-row">
+                  Visit the boutique <span aria-hidden="true">↗</span>
+                </Link>
                 <Link href="/products" className="about-story-row">
-                  <div><b>Explore the hair collection</b><p>Wigs, extensions, bundles and bone-straight hair.</p></div>
-                  <ShopIcon name="diagonal" size={17}/>
+                  <div>
+                    <b>Explore the hair collection</b>
+                    <p>Wigs, extensions, bundles and bone-straight hair.</p>
+                  </div>
+                  <ShopIcon name="diagonal" size={17} />
                 </Link>
                 <Link href="/contact" className="about-story-row">
-                  <div><b>A direct conversation</b><p>Ask about hair, availability and delivery on WhatsApp.</p></div>
-                  <ShopIcon name="diagonal" size={17}/>
+                  <div>
+                    <b>A direct conversation</b>
+                    <p>Ask about hair, availability and delivery on WhatsApp.</p>
+                  </div>
+                  <ShopIcon name="diagonal" size={17} />
                 </Link>
               </div>
 
-              <a className="button button-primary about-hello" href={generalEnquiry} target="_blank" rel="noopener noreferrer">
-                Say hello to KEO Hairven <ShopIcon name="diagonal" size={17}/>
+              <a
+                className="button button-primary about-hello"
+                href={generalEnquiry}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Say hello to KEO Hairven <ShopIcon name="diagonal" size={17} />
               </a>
             </div>
           </div>

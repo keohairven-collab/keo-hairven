@@ -1,3 +1,10 @@
+## 0.22.0 — The salon and the portrait gallery (2026-12-24)
+
+- Replaced the revolving display with two first-person, catalogue-driven WebGL spaces. Use drag, floor taps, guided steps, keyboard controls or the direct directory.
+- Added a short home entrance, variable room lighting, real photographic reliefs and a suspended portrait exhibition. Products and looks link back to their displays.
+- Kept direct shopping and accessible non-WebGL browsing, with matching storefront styling and no new customer tracking or database changes.
+- Added scene navigation and inventory-window tests. See the [page plan and reference notes](docs/HOUSE.md).
+
 ## 0.21.0 — The KEO boutique (2026-12-24)
 
 - Added a full-width campaign, shoppable 3D shelf and browser-local favourites for hair and gallery looks.

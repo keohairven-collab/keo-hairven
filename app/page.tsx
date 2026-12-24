@@ -1,3 +1,5 @@
+import { House } from "@/components/house/House";
+import { shopBays } from "@/lib/house";
 import { ShopIcon } from "@/components/ShopIcons";
 import Image from "next/image";
 import Link from "next/link";
@@ -67,7 +69,7 @@ export default async function HomePage() {
               <p>
                 {content.moodIntro ===
                 "Find your style among our published hair categories. Each image comes from the collection's products."
-                  ? "Move along the shelves and choose a collection to explore."
+                  ? "Choose a collection to see its pieces on the shelf."
                   : content.moodIntro}
               </p>
               <Link href="/collections" className="text-link">
@@ -266,6 +268,9 @@ export default async function HomePage() {
     <>
       <SiteHeader />
       <main id="main-content" className="keo-home">
+        <div className="house-entrance">
+          <House page="home" bays={shopBays(collections, products)} />
+        </div>
         <Campaign films={campaign} heading={content.homeHeading} description={content.homeSupportingText} />
         <EditorialMarquee />
         <div id="homepage-sections" className="home-ordered-sections">

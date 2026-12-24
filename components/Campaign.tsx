@@ -37,7 +37,7 @@ export function Campaign({
       }}
     >
       <div className="film-window" key={active.media.src}>
-        <ManagedEditorialMedia media={active.media} className="film-shot" priority />
+        <ManagedEditorialMedia media={active.media} className="film-shot" />
       </div>
       <div className="film-haze" aria-hidden="true" />
       <svg
@@ -56,13 +56,13 @@ export function Campaign({
         <div className="keo-kicker">
           Wigs <i /> Extensions <i /> Bundles
         </div>
-        <h1 id="hero-heading">
+        <h2 id="hero-heading">
           {lines.map((line, i) => (
             <span key={i}>
               <span>{i === lines.length - 1 ? <em>{line}</em> : line}</span>{" "}
             </span>
           ))}
-        </h1>
+        </h2>
         <p>{description}</p>
         <div className="film-actions">
           <Link href="/products" prefetch={false} className="button button-light">
