@@ -88,3 +88,11 @@ export function aisle(museum: boolean, back: number): Pose[] {
   stops.push({ x: 0, z: back + 1.04, yaw: Math.PI, pitch: 0 });
   return stops;
 }
+
+// Share one CORS-safe texture URL between the server-rendered images, the
+// detail tray and the canvas. Use the same origin as the rest of the shop.
+export function printUrl(src: string) {
+  return src.startsWith("https://res.cloudinary.com/")
+    ? "/_next/image?url=" + encodeURIComponent(src) + "&w=640&q=75"
+    : src;
+}

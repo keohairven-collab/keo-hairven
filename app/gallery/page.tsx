@@ -1,3 +1,4 @@
+import { withPreviews } from "@/lib/house-previews";
 import { House } from "@/components/house/House";
 import { galleryBays } from "@/lib/house";
 import type { Metadata } from "next";
@@ -27,7 +28,7 @@ export default async function GalleryPage({ searchParams }: { searchParams: Prom
     <>
       <SiteHeader />
       <main id="main-content">
-        <House page="gallery" bays={galleryBays(ordered)} piece={work} />
+        <House page="gallery" bays={await withPreviews(galleryBays(ordered), work)} piece={work} />
         <section className="shop-title" id="gallery-index">
           <div>
             <div className="keo-kicker">The KEO edit</div>

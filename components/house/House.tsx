@@ -5,21 +5,32 @@ import type { Bay, Exhibit } from "@/lib/house";
 import { Heart } from "../Favourites";
 import { ShopIcon } from "../ShopIcons";
 import { ModalDialog } from "../ModalDialog";
-import { resolve, wrap, type Selection } from "./plan";
+import { printUrl, resolve, wrap, type Selection } from "./plan";
 import type { tour } from "./walkthrough";
 
 type Props = { bays: Bay[]; page: "home" | "boutique" | "gallery"; piece?: string; category?: string };
 function print(item: Exhibit) {
-  return item.src.replace("/image/upload/", "/image/upload/c_limit,w_480,q_auto,f_auto/");
+  return printUrl(item.src);
 }
 function Thumbnail({ item }: { item: Exhibit }) {
   return item.src ? (
     <img
       src={print(item)}
+      crossOrigin="anonymous"
+      style={
+        item.preview
+          ? {
+              backgroundImage: "url(" + item.preview + ")",
+              backgroundPosition: "center",
+              backgroundSize: "cover",
+            }
+          : undefined
+      }
       alt=""
       onError={(e) => {
         const img = e.currentTarget;
-        if (img.src !== item.src && item.src.startsWith("https:")) img.src = item.src;
+        if (item.preview && img.src !== item.preview) img.src = item.preview;
+        else if (!item.preview && img.src !== item.src && item.src.startsWith("https:")) img.src = item.src;
       }}
     />
   ) : (

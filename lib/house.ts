@@ -10,6 +10,7 @@ export type Exhibit = {
   href: string;
   src: string;
   focal?: string;
+  preview?: string;
 };
 export type Bay = { name: string; id: string; href: string; items: Exhibit[] };
 

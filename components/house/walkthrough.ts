@@ -123,9 +123,15 @@ export function tour({ canvas, bays, museum, onPick, onFail, ready, home }: Opti
   let last = 0,
     slow = false,
     reducedSize = false;
+  const partialAt = performance.now() + 2800;
+  const partialTimer = window.setTimeout(invalidate, 2850);
   function draw(now: number) {
     frame = 0;
     if (!alive || !visible) return;
+    if (first) {
+      if (!room.hasArt(selected, now >= partialAt)) return;
+      begin = now;
+    }
     const delta = Math.min(0.08, (now - last) / 1000);
     if (last && now - last > 60 && now - last < 1800) slow = true;
     last = now;
@@ -324,6 +330,7 @@ export function tour({ canvas, bays, museum, onPick, onFail, ready, home }: Opti
     },
     dispose() {
       alive = false;
+      window.clearTimeout(partialTimer);
       abort.abort();
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();

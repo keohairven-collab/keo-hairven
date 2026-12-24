@@ -1,3 +1,4 @@
+import { withPreviews } from "@/lib/house-previews";
 import { House } from "@/components/house/House";
 import { shopBays } from "@/lib/house";
 import type { Metadata } from "next";
@@ -30,7 +31,7 @@ export default async function BoutiquePage({
       <main id="main-content">
         <House
           page="boutique"
-          bays={shopBays(collections, products)}
+          bays={await withPreviews(shopBays(collections, products), params.piece, params.category)}
           piece={params.piece}
           category={params.category}
         />

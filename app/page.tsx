@@ -1,3 +1,4 @@
+import { withPreviews } from "@/lib/house-previews";
 import { House } from "@/components/house/House";
 import { shopBays } from "@/lib/house";
 import { ShopIcon } from "@/components/ShopIcons";
@@ -269,7 +270,7 @@ export default async function HomePage() {
       <SiteHeader />
       <main id="main-content" className="keo-home">
         <div className="house-entrance">
-          <House page="home" bays={shopBays(collections, products)} />
+          <House page="home" bays={await withPreviews(shopBays(collections, products))} />
         </div>
         <Campaign films={campaign} heading={content.homeHeading} description={content.homeSupportingText} />
         <EditorialMarquee />

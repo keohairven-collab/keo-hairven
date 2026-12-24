@@ -1,6 +1,6 @@
 import * as T from "three";
 import type { Bay, Exhibit } from "@/lib/house";
-import { wrap } from "./plan";
+import { printUrl, wrap } from "./plan";
 
 // Silhouette stencils drawn to the proportions of these specific front views.
 // A change of asset automatically retires the stencil. The source files and
@@ -77,11 +77,13 @@ export function photoPanel(aspect: number, notify: () => void, mask?: (typeof ma
   const width = high ? 512 : 320;
   const height = Math.round(width / aspect);
   const { ctx, map, mat } = printCanvas(width, height);
+  let painted: string | undefined;
   let current: string | undefined,
     stopped = false;
   function paint(item: Exhibit) {
     if (current === item.id) return;
     const key = (current = item.id);
+    painted = undefined;
     ctx.clearRect(0, 0, width, height);
     if (!mask) {
       ctx.fillStyle = "#42281b";
@@ -93,11 +95,11 @@ export function photoPanel(aspect: number, notify: () => void, mask?: (typeof ma
     }
     map.needsUpdate = true;
     if (!item.src) return;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.decoding = "async";
-    img.onload = () => {
-      if (stopped || current !== key) return;
+    let detailed = false;
+    const apply = (img: HTMLImageElement, detail: boolean) => {
+      if (stopped || current !== key || detailed) return;
+      painted = key;
+      detailed = detail;
       ctx.clearRect(0, 0, width, height);
       ctx.save();
       if (mask) {
@@ -120,17 +122,28 @@ export function photoPanel(aspect: number, notify: () => void, mask?: (typeof ma
       map.needsUpdate = true;
       notify();
     };
+    if (item.preview) {
+      const small = new Image();
+      small.onload = () => apply(small, false);
+      small.src = item.preview;
+    }
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.decoding = "async";
+    img.fetchPriority = high ? "high" : "auto";
+    img.onload = () => apply(img, true);
     img.onerror = () => {
       if (stopped || current !== key) return;
       img.onerror = null;
       if (item.src.startsWith("https://res.cloudinary.com/"))
-        img.src = "/_next/image?url=" + encodeURIComponent(item.src) + "&w=640&q=75";
+        img.src = item.src.replace("/image/upload/", "/image/upload/c_limit,w_480,q_auto,f_webp/");
     };
-    img.src = item.src.replace("/image/upload/", "/image/upload/c_limit,w_480,q_auto,f_auto/");
+    img.src = printUrl(item.src);
   }
   return {
     mat,
     paint,
+    drawn: () => painted,
     stop() {
       stopped = true;
     },

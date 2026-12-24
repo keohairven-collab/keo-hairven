@@ -34,6 +34,7 @@ export function furnish(
   const parts = new Map<string, { shape: T.BufferGeometry; mat: T.Material; matrices: T.Matrix4[] }>();
   const hits: T.Mesh[] = [];
   const prints: ReturnType<typeof photoPanel>[] = [];
+  const foreground: typeof prints = [];
   const switchers: ((choice: Selection | null) => void)[] = [];
   let origin = new T.Matrix4();
   function local(x: number, y: number, z: number, a = 0) {
@@ -118,6 +119,7 @@ export function furnish(
   function art(b: number, index: number, x: number, y: number, z: number, w: number, h: number) {
     const panel = photoPanel(w / h, invalidate, undefined, museum);
     prints.push(panel);
+    if (museum && b < 3) foreground.push(panel);
     box(ink, x, y, z - 0.085, w + 0.105, h + 0.105, 0.155);
     frame(w + 0.025, h + 0.025, y, z, 0.048, gold, x);
     frame(w - 0.014, h - 0.014, y, z + 0.012, 0.016, bronze, x);
@@ -295,6 +297,7 @@ export function furnish(
       const aspect = stencil ? stencil.width / (stencil.bottom - stencil.top) : 0.68;
       const panel = photoPanel(aspect, invalidate, stencil, true);
       prints.push(panel);
+      foreground.push(panel);
       panel.paint(bays[stand.bay].items[stand.item]);
       const w = size * aspect;
       if (stencil) {
@@ -364,6 +367,11 @@ export function furnish(
   return {
     hits,
     back,
+    hasArt(selection: Selection | null, allowPartial: boolean) {
+      if (selection) return prints.some((p) => p.drawn() === bays[selection.bay].items[selection.item].id);
+      if (!foreground.length) return prints.some((p) => p.drawn());
+      return allowPartial ? foreground.some((p) => p.drawn()) : foreground.every((p) => p.drawn());
+    },
     show(choice: Selection | null) {
       switchers.forEach((fn) => fn(choice));
     },
