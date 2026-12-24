@@ -1,60 +1,75 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import Link from "next/link";
+import { ShopIcon } from "@/components/ShopIcons";
+import { Suspense, cache } from "react";
 import { ProductExplorer, ProductSkeleton } from "@/components/ProductExplorer";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { WhatsAppCta } from "@/components/WhatsAppCta";
 import { isProductDesignPreviewEnabled } from "@/lib/products";
 import { getBrowseProductsServer } from "@/lib/public-products-server";
 import { whatsappUrl } from "@/lib/site";
 import { getPublicBusinessServer } from "@/lib/public-business-server";
 
+export const dynamic = "force-dynamic";
+const readProducts = cache(getBrowseProductsServer);
+
 export async function generateMetadata(): Promise<Metadata> {
   const previewMode = isProductDesignPreviewEnabled();
-  const products = await getBrowseProductsServer(previewMode);
+  const products = await readProducts(previewMode);
   const previewOnly = products.length === 0 || products.every((product) => product.designPreview);
   return {
     title: "Products",
-    description: "Browse KEO Hairven catalogue entries and confirm current product details and availability on WhatsApp.",
+    description:
+      "Browse KEO Hairven catalogue entries and confirm current product details and availability on WhatsApp.",
     alternates: { canonical: "/products" },
     robots: previewOnly ? { index: false, follow: true } : undefined,
   };
 }
 
+async function Catalogue() {
+  const products = await readProducts(isProductDesignPreviewEnabled());
+  return <ProductExplorer products={products} />;
+}
+
 export default async function ProductsPage() {
-  const previewMode = isProductDesignPreviewEnabled();
-  const [products, business] = await Promise.all([getBrowseProductsServer(previewMode), getPublicBusinessServer()]);
+  const business = await getPublicBusinessServer();
   const deliveryUrl = whatsappUrl(
     `Hi KEO Hairven! I’d like to discuss waybill. ${business.deliveryNote}`,
-    business.whatsappDigits
+    business.whatsappDigits,
   );
 
   return (
     <>
       <SiteHeader />
       <main id="main-content">
-        <section className="section product-heading-section">
-          <div className="product-pagehead">
-            <div className="eyebrow">THE COLLECTION</div>
-            <h1>Find your <em>signature hair.</em></h1>
-            <p>Explore wigs, extensions and bundles. Choose your options and enquire on WhatsApp.</p>
+        <section className="shop-title">
+          <div>
+            <div className="keo-kicker">The collection</div>
+            <h1>
+              Shop <em>hair.</em>
+            </h1>
           </div>
+          <Link href="/boutique" prefetch={false} className="text-link">
+            <ShopIcon name="room" /> Enter 3D boutique <ShopIcon name="diagonal" size={16} />
+          </Link>
         </section>
-
         <section className="section product-browse-section">
           <Suspense fallback={<ProductSkeleton />}>
-            <ProductExplorer products={products} previewMode={previewMode} />
+            <Catalogue />
           </Suspense>
         </section>
 
         <section className="section product-waybill-section">
           <div className="eyebrow">NEED IT SENT TO YOU?</div>
-          <h2>Ask us about <em>waybill.</em></h2>
+          <h2>
+            Ask us about <em>waybill.</em>
+          </h2>
           <p>{business.deliveryNote}</p>
-          <a className="button button-outline" href={deliveryUrl} target="_blank" rel="noopener noreferrer">Discuss delivery <span aria-hidden="true">↗</span></a>
+          <a className="button button-outline" href={deliveryUrl} target="_blank" rel="noopener noreferrer">
+            {business.whatsappDigits ? "Discuss delivery" : "Contact KEO"}{" "}
+            <ShopIcon name="diagonal" size={17} />
+          </a>
         </section>
-
-        <WhatsAppCta />
       </main>
       <SiteFooter />
     </>

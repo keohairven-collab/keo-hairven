@@ -45,7 +45,7 @@ export function BrandSelect<T extends string>({ value, options, onChange, ariaLa
     }
   }
   return <div ref={rootRef} className={`brand-select ${open ? "is-open" : ""} ${className}`.trim()} onKeyDown={keys} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
-    <button ref={triggerRef} type="button" className={`brand-select-button ${buttonClassName}`.trim()} aria-label={ariaLabel} aria-haspopup="listbox" aria-expanded={open} aria-controls={listboxId} disabled={!options.length} onClick={() => open ? close() : show()}><span>{selected?.label || "No options"}</span><span className="brand-select-chevron" aria-hidden="true">⌄</span></button>
+    <button ref={triggerRef} type="button" className={`brand-select-button ${buttonClassName}`.trim()} aria-label={selected ? `${ariaLabel}, ${selected.label}` : ariaLabel} aria-haspopup="listbox" aria-expanded={open} aria-controls={listboxId} disabled={!options.length} onClick={() => open ? close() : show()}><span>{selected?.label || "No options"}</span><span className="brand-select-chevron" aria-hidden="true">⌄</span></button>
     {open && <div className="brand-select-popover" data-side={up ? "top" : "bottom"} style={{ maxHeight }} id={listboxId} role="listbox" aria-label={ariaLabel}>{options.map((option, index) => <button ref={node => { optionRefs.current[index] = node; }} type="button" role="option" tabIndex={focused === index ? 0 : -1} aria-selected={option.value === value} className={option.value === value ? "is-selected" : ""} key={option.value} onClick={() => { onChange(option.value); close(true); }}><span>{option.label}</span>{option.value === value && <span aria-hidden="true">✓</span>}</button>)}</div>}
   </div>;
 }

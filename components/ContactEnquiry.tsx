@@ -1,5 +1,6 @@
 "use client";
 
+import { ShopIcon } from "@/components/ShopIcons";
 import { FormEvent, useMemo, useRef, useState } from "react";
 import { MuseTrigger } from "@/components/MuseTrigger";
 import { BrandSelect } from "@/components/BrandSelect";
@@ -76,7 +77,7 @@ export function ContactEnquiry() {
         {business.whatsappE164 ? <a className="contact-phone" href={`tel:${business.whatsappE164}`}>{business.whatsappDisplay}</a> : <p>Our direct WhatsApp contact will be published here shortly.</p>}
         <div className="contact-dark-actions">
           {business.whatsappDigits ? <a className="button button-primary" href={whatsappUrl(`Hi ${business.name}! I found you through the website and I’d like to make an enquiry.`, business.whatsappDigits)} target="_blank" rel="noopener noreferrer">
-            {business.whatsappDigits ? "Open WhatsApp" : "Contact details pending"} <span aria-hidden="true">↗</span>
+            {business.whatsappDigits ? "Open WhatsApp" : "Contact details pending"} <ShopIcon name="diagonal" size={17}/>
           </a> : <MuseTrigger className="button button-light">Ask KEO Muse ✦</MuseTrigger>}
           {business.whatsappDigits ? <button className="button contact-copy-button" type="button" onClick={copyNumber}>Copy number</button> : null}
         </div>
@@ -99,8 +100,8 @@ export function ContactEnquiry() {
 
         {(business.instagramUrl || business.tiktokUrl) ? (
           <div className="contact-social-links" aria-label="Social links">
-            {business.instagramUrl ? <a href={business.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram ↗</a> : null}
-            {business.tiktokUrl ? <a href={business.tiktokUrl} target="_blank" rel="noopener noreferrer">TikTok ↗</a> : null}
+            {business.instagramUrl ? <a href={business.instagramUrl} target="_blank" rel="noopener noreferrer">Instagram <ShopIcon name="diagonal" size={15}/></a> : null}
+            {business.tiktokUrl ? <a href={business.tiktokUrl} target="_blank" rel="noopener noreferrer">TikTok <ShopIcon name="diagonal" size={15}/></a> : null}
           </div>
         ) : null}
       </aside>
@@ -154,7 +155,7 @@ export function ContactEnquiry() {
 
         <div className="contact-form-actions">
           <button className="button button-primary" type="submit" disabled={!business.whatsappDigits}>
-            Continue to WhatsApp <span aria-hidden="true">↗</span>
+            Continue to WhatsApp <ShopIcon name="diagonal" size={17}/>
           </button>
           <button className="button button-outline" type="button" onClick={copyMessage}>Copy message</button>
         </div>

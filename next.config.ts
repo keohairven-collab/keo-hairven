@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "res.cloudinary.com" },
     ],
   },
+  async redirects() {
+    // Route retired service links before any storefront HTML is streamed.
+    return [
+      { source: "/services", destination: "/products", permanent: false },
+      { source: "/services/:slug", destination: "/products", permanent: false },
+    ];
+  },
   async rewrites() {
     return {
       // Keep the public sitemap URL while avoiding XML route packaging issues.

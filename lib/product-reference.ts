@@ -39,8 +39,8 @@ export function automaticVariantReference(productReference: string, variantId: s
 export function withProductReferences<V extends ReferenceVariant>(
   product: ReferenceProduct<V>,
   documentId: string,
-  existing?: Partial<ReferenceProduct<V>>,
-): { sku: string; variants: V[] } {
+  existing?: Partial<ReferenceProduct<ReferenceVariant>>,
+): { sku: string; variants: (V & { sku: string })[] } {
   const sku = nonempty(product.sku) || nonempty(existing?.sku) || automaticProductReference(documentId, product.category);
   const previous = new Map((existing?.variants || []).map((item) => [item.id, nonempty(item.sku)]));
   const variants = product.variants.map((variant) => ({

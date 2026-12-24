@@ -1,3 +1,10 @@
+## 0.21.0 — The KEO boutique (2026-12-24)
+
+- Added a full-width campaign, shoppable 3D shelf and browser-local favourites for hair and gallery looks.
+- Added product search, budget filtering, price-range sorting, full-photo inspection and compact product details.
+- Updated the gallery, collections, public navigation and small-screen Muse placement. The existing content editor and WhatsApp enquiry path remain in place.
+- Added catalogue and media tests. See the [design and release plan](docs/BOUTIQUE.md).
+
 ## 0.20.5 — Dynamic collections and homepage studio (2026-11-04)
 
 - Collections now derive from product categories and actual photos of published products (not hardcoded editorial moods).

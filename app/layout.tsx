@@ -9,6 +9,7 @@ import "./globals.css";
 import "./editorial.css";
 import "./muse.css";
 import "./studio.css";
+import "./boutique.css";
 import { KeoMuse } from "@/components/KeoMuse";
 
 const siteUrl = getSiteUrl();
@@ -58,7 +59,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#2B1D1B",
+  themeColor: "#321f17",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -78,7 +79,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   };
 
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <CategoryProvider entries={{products:products.entries,gallery:gallery.entries}}><PublicBusinessProvider business={business}><MotionProvider>{children}<KeoMuse /></MotionProvider></PublicBusinessProvider></CategoryProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />

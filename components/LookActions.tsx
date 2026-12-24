@@ -1,5 +1,6 @@
 "use client";
 
+import { ShopIcon } from "@/components/ShopIcons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePublicBusiness } from "@/components/PublicBusinessProvider";
 import { whatsappUrl } from "@/lib/site";
@@ -54,7 +55,7 @@ export function LookActions({
     <>
       <div className="look-actions">
         <a ref={primaryRef} href={whatsappHref} target="_blank" rel="noopener noreferrer" className="button button-primary">
-          Ask for this look <span aria-hidden="true">↗</span>
+          Ask for this look <ShopIcon name="diagonal" size={17}/>
         </a>
         <button type="button" className="button button-outline" onClick={copyLink}>
           {copyState === "copied" ? "Link copied" : "Copy look link"}
@@ -71,7 +72,7 @@ export function LookActions({
       </div>
       {!primaryVisible && (
         <div className="look-sticky-enquiry" aria-label="Quick enquiry">
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="button button-primary">Ask for this look ↗</a>
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="button button-primary">Ask for this look <ShopIcon name="diagonal" size={15}/></a>
         </div>
       )}
     </>

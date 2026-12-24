@@ -1,3 +1,4 @@
+import { ShopIcon } from "@/components/ShopIcons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AboutBrandVideo } from "@/components/AboutBrandVideo";
@@ -44,16 +45,16 @@ export default async function AboutPage() {
               <div className="about-story-links">
                 <Link href="/products" className="about-story-row">
                   <div><b>Explore the hair collection</b><p>Wigs, extensions, bundles and bone-straight hair.</p></div>
-                  <span aria-hidden="true">↗</span>
+                  <ShopIcon name="diagonal" size={17}/>
                 </Link>
                 <Link href="/contact" className="about-story-row">
                   <div><b>A direct conversation</b><p>Ask about hair, availability and delivery on WhatsApp.</p></div>
-                  <span aria-hidden="true">↗</span>
+                  <ShopIcon name="diagonal" size={17}/>
                 </Link>
               </div>
 
               <a className="button button-primary about-hello" href={generalEnquiry} target="_blank" rel="noopener noreferrer">
-                Say hello to KEO Hairven <span aria-hidden="true">↗</span>
+                Say hello to KEO Hairven <ShopIcon name="diagonal" size={17}/>
               </a>
             </div>
           </div>

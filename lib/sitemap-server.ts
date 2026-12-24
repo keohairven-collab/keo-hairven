@@ -44,6 +44,7 @@ export async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    { url: `${base}/boutique`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${base}/gallery`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${base}/collections`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${base}/products`, changeFrequency: "weekly", priority: 0.95 },
@@ -58,7 +59,7 @@ export async function getSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   }
 
   if (productSlugs.length) {
-    entries.push({ url: `${base}/products`, changeFrequency: "weekly", priority: 0.9 });
+
     for (const slug of productSlugs) {
       entries.push({ url: `${base}/products/${slug}`, changeFrequency: "weekly", priority: 0.8 });
     }

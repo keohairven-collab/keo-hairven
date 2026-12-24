@@ -1,5 +1,7 @@
 "use client";
 
+import { ShopIcon } from "./ShopIcons";
+import { filmPoster } from "@/lib/store-media";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { LookMedia } from "@/lib/gallery";
@@ -83,7 +85,7 @@ export function LookMediaGallery({ media, title }: { media: LookMedia[]; title: 
     }
 
     const src = active.kind === "video"
-      ? active.poster || media.find((item) => item.kind === "image")?.src || "/assets/campaign/braids-inspiration.webp"
+      ? filmPoster(active.src, active.poster) || media.find((item) => item.kind === "image")?.src || "/assets/campaign/braids-inspiration.webp"
       : active.src;
     return (
       <Image
@@ -120,7 +122,7 @@ export function LookMediaGallery({ media, title }: { media: LookMedia[]; title: 
           {renderMedia()}
           {!failed && active.kind !== "video" && (
             <button ref={zoomButtonRef} className="look-zoom-button" type="button" onClick={() => setZoomOpen(true)} aria-label={`Enlarge ${title} image`}>
-              ⤢ <span>View</span>
+              <ShopIcon name="expand" size={18}/>
             </button>
           )}
           {hasMultiple && (

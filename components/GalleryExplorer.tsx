@@ -1,211 +1,99 @@
 "use client";
-import { useCategoryOptions } from "@/components/CategoryProvider";
-
-import Image from "next/image";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import type { LookCategory, PublicLook } from "@/lib/gallery";
-import { useMotionPreference } from "./MotionProvider";
-
-
-function LookCardMedia({ look, wideOnMobile = false }: { look: PublicLook; wideOnMobile?: boolean }) {
-  const video = look.media.find((item) => item.kind === "video");
-  const image = look.media.find((item) => item.kind === "image");
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const { reduced } = useMotionPreference();
-  const [visible, setVisible] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const motionDisabled = reduced;
-
-  useEffect(() => {
-    const node = wrapRef.current;
-    if (!node || !video) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setVisible(entry.isIntersecting && entry.intersectionRatio >= 0.55),
-      { threshold: [0, 0.55, 0.9] }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [video]);
-
-  useEffect(() => {
-    const element = videoRef.current;
-    if (!element || !video || motionDisabled) return;
-    const syncPlayback = () => {
-      if (visible && document.visibilityState === "visible") {
-        void element.play().catch(() => undefined);
-      } else {
-        element.pause();
-      }
-    };
-    document.addEventListener("visibilitychange", syncPlayback);
-    syncPlayback();
-    return () => document.removeEventListener("visibilitychange", syncPlayback);
-  }, [motionDisabled, video, visible]);
-
-  return (
-    <div ref={wrapRef} className={`gallery-card-media ${failed ? "is-failed" : ""}`}>
-      {!failed && image ? (
-        <Image
-          src={image.src}
-          alt={image.alt}
-          fill
-          sizes={wideOnMobile ? "(max-width: 639px) 100vw, (max-width: 900px) 100vw, 33vw" : "(max-width: 639px) 50vw, (max-width: 900px) 50vw, 33vw"}
-          style={{ objectPosition: image.focal || "50% 50%" }}
-          onError={() => setFailed(true)}
-        />
-      ) : !failed && video ? (
-        <div className="gallery-card-video-poster" aria-hidden="true" />
-      ) : (
-        <div className="media-fallback" role="img" aria-label={`${look.title} image unavailable`}>
-          <span>Image unavailable</span>
-          <small>{look.title}</small>
-        </div>
-      )}
-      {video && !failed && !motionDisabled && (
-        <video
-          ref={videoRef}
-          src={video.src}
-          poster={video.poster || image?.src}
-          muted
-          loop
-          playsInline
-          autoPlay
-          preload="metadata"
-          aria-hidden="true"
-          tabIndex={-1}
-          className="gallery-card-video"
-          style={{ objectPosition: video.focal || "50% 50%" }}
-          onError={() => setFailed(true)}
-        />
-      )}
-    </div>
-  );
-}
+import { useCategoryOptions } from "./CategoryProvider";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import type { PublicLook } from "@/lib/gallery";
+import { LookTile } from "./LookTile";
+import { ShopIcon } from "./ShopIcons";
 
 export function GallerySkeleton() {
   return (
-    <div className="gallery-skeleton-grid" aria-label="Loading looks" aria-live="polite">
-      {[0, 1, 2].map((item) => (
-        <div className="gallery-skeleton" key={item}>
-          <div className="gallery-skeleton-media" />
-          <div className="gallery-skeleton-line wide" />
-          <div className="gallery-skeleton-line" />
-        </div>
+    <div className="look-grid" aria-busy="true" aria-label="Loading looks">
+      {[1, 2, 3].map((i) => (
+        <div className="look-portrait" key={i} />
       ))}
     </div>
   );
 }
-
 export function GalleryExplorer({ looks }: { looks: PublicLook[] }) {
-  const categories = useCategoryOptions("gallery","All looks","all");
-  const router = useRouter();
+  const categories = useCategoryOptions("gallery", "All looks", "all");
   const params = useSearchParams();
-  const [isPending, startTransition] = useTransition();
-  const rawCategory = params.get("category") || "all";
-  const category = categories.some((item) => item.value === rawCategory) ? rawCategory : "all";
-  const query = params.get("q") || "";
-  const [search, setSearch] = useState(query);
-
-  useEffect(() => setSearch(query), [query]);
-
-  const filtered = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    return looks.filter((look) => {
-      const categoryMatches = category === "all" || look.category === category;
-      const searchMatches =
-        !needle ||
-        look.title.toLowerCase().includes(needle) ||
-        look.tags.some((tag) => tag.toLowerCase().includes(needle));
-      return categoryMatches && searchMatches;
-    });
-  }, [category, looks, query]);
-
-  const buildUrl = (nextCategory: string, nextQuery: string) => {
-    const next = new URLSearchParams();
-    if (nextCategory !== "all") next.set("category", nextCategory);
-    if (nextQuery.trim()) next.set("q", nextQuery.trim());
-    const suffix = next.toString();
-    return suffix ? `/gallery?${suffix}` : "/gallery";
-  };
-
-  const setCategory = (nextCategory: string) => {
-    startTransition(() => router.push(buildUrl(nextCategory, search), { scroll: false }));
-  };
-
-  const onSearch = (value: string) => {
-    setSearch(value);
-    startTransition(() => router.replace(buildUrl(category, value), { scroll: false }));
-  };
-
-  const clearFilters = () => {
+  const category = categories.find((c) => c.value === params.get("category"))?.value || "all";
+  const [search, setSearch] = useState(params.get("q") || "");
+  const terms = search.toLowerCase().trim().split(/\s+/);
+  const filtered = looks.filter(
+    (look) =>
+      (category === "all" || look.category === category) &&
+      terms.every((t) =>
+        [look.title, look.categoryLabel, look.reference, ...look.tags].join(" ").toLowerCase().includes(t),
+      ),
+  );
+  function choose(value: string) {
+    const path = value === "all" ? "/gallery" : "/gallery?category=" + encodeURIComponent(value);
+    window.history.pushState(null, "", path);
+  }
+  const reset = () => {
     setSearch("");
-    startTransition(() => router.push("/gallery", { scroll: false }));
+    choose("all");
   };
-
   return (
     <>
-      <div className="gallery-filters" aria-label="Filter looks">
-        <div className="gallery-filter-tabs" role="group" aria-label="Look category">
-          {categories.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              className={category === item.value ? "is-selected" : ""}
-              aria-pressed={category === item.value}
-              onClick={() => setCategory(item.value)}
-            >
-              {item.label}
-            </button>
-          ))}
+      <div className="look-filters">
+        <div className="shop-tabs" role="group" aria-label="Look category">
+          {categories
+            .filter(
+              (c) => c.value === "all" || category === c.value || looks.some((l) => l.category === c.value),
+            )
+            .map((c) => (
+              <button
+                key={c.value}
+                type="button"
+                aria-pressed={category === c.value}
+                onClick={() => choose(c.value)}
+              >
+                {c.label}
+              </button>
+            ))}
         </div>
-        <label className="gallery-search">
-          <span aria-hidden="true">⌕</span>
+        <label className="keo-search">
+          <ShopIcon name="search" />
           <span className="sr-only">Search looks</span>
           <input
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
             type="search"
             placeholder="Search looks"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
             autoComplete="off"
           />
         </label>
       </div>
-
-      {isPending ? (
-        <GallerySkeleton />
-      ) : filtered.length > 0 ? (
-        <div className="gallery-grid" aria-live="polite">
-          {filtered.map((look, index) => (
-            <Link
-              href={`/gallery/${look.slug}`}
-              className="gallery-card"
-              key={look.id}
-              aria-label={`View ${look.title}`}
-            >
-              <LookCardMedia look={look} wideOnMobile={filtered.length % 2 === 1 && index === filtered.length - 1} />
-              <div className="card-line">
-                <h3>{look.title}</h3>
-                <span aria-hidden="true">↗</span>
-              </div>
-              <p>{look.categoryLabel}</p>
-            </Link>
+      <div className="shop-count">
+        <span role="status">
+          {filtered.length} {filtered.length === 1 ? "look" : "looks"}
+        </span>
+        {(search || category !== "all") && (
+          <button type="button" onClick={reset}>
+            Clear filters
+          </button>
+        )}
+      </div>
+      {filtered.length ? (
+        <div className="look-grid">
+          {filtered.map((look, i) => (
+            <LookTile priority={i === 0} key={look.id} look={look} />
           ))}
         </div>
       ) : (
-        <div className="gallery-empty" role="status">
-          <div className="eyebrow">NO LOOKS MATCH</div>
-          <h2>Nothing in this filter <em>yet.</em></h2>
-          <p>Try another category or clear your search.</p>
-          <button type="button" className="button button-outline" onClick={clearFilters}>Clear filters</button>
+        <div className="product-empty">
+          <h2>
+            No matching <em>looks.</em>
+          </h2>
+          <p>Try a different style or category.</p>
+          <button className="button button-outline" type="button" onClick={reset}>
+            View all looks
+          </button>
         </div>
       )}
-
-      <button type="button" className="button button-outline gallery-view-all" onClick={clearFilters}>
-        View all looks
-      </button>
     </>
   );
 }
