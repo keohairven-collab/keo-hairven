@@ -1,6 +1,6 @@
 import "server-only";
 import { normaliseHomeSectionOrder, normaliseMoodMode, normaliseMoodSeconds } from "@/lib/home-sections";
-import { getAdminDb } from "@/lib/firebase-admin";
+import { readPublicSite } from "@/lib/public-store-server";
 import { defaultPublicSiteContent, type PublicSiteContent, type SiteContentMedia } from "@/lib/site-content";
 
 function mediaFromRaw(raw: unknown, fallback: SiteContentMedia): SiteContentMedia {
@@ -62,13 +62,5 @@ function contentFromRaw(raw: unknown): PublicSiteContent {
 }
 
 export async function getPublicSiteContentServer(): Promise<PublicSiteContent> {
-  const db = getAdminDb();
-  if (!db) return defaultPublicSiteContent;
-  try {
-    const snap = await db.collection("publicSettings").doc("site").get();
-    if (!snap.exists) return defaultPublicSiteContent;
-    return contentFromRaw(snap.data()?.content);
-  } catch {
-    return defaultPublicSiteContent;
-  }
+  return contentFromRaw((await readPublicSite())?.content);
 }

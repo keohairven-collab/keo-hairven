@@ -7,6 +7,20 @@ import assert from 'node:assert/strict';
 registerHooks({ resolve(specifier, ctx, next) {
         if (specifier === 'server-only')
             return { url: 'data:text/javascript,export {}', shortCircuit: true };
+        if (specifier === 'next/cache')
+            return { url: 'data:text/javascript,' + encodeURIComponent(`
+                export function unstable_cache(load, keys, { tags }) {
+                    return async () => {
+                        const cache = globalThis.__testDb.cache;
+                        if (!cache.has(tags[0])) cache.set(tags[0], JSON.stringify(await load()));
+                        return JSON.parse(cache.get(tags[0]));
+                    };
+                }
+                export function revalidateTag(tag, options) {
+                    if (options.expire !== 0) throw new Error("Removal must expire immediately");
+                    globalThis.__testDb.cache.delete(tag);
+                }
+            `), shortCircuit: true };
         if (specifier === '@/lib/firebase-admin')
             return { url: 'data:text/javascript,export function getAdminDb(){return globalThis.__testDb;}', shortCircuit: true };
         if (specifier === '@/lib/cloudinary-admin')
@@ -17,8 +31,9 @@ registerHooks({ resolve(specifier, ctx, next) {
     } });
 const { Timestamp, FieldValue } = await import('firebase-admin/firestore');
 const { trashRecord, restoreRecord, purgeRecord, migrateLegacyTrash } = await import('../lib/trash-server.ts');
-const { mutateCategoryRegistry, writeCategorized } = await import('../lib/categories-server.ts');
+const { commitContentBatch, mutateCategoryRegistry, writeCategorized } = await import('../lib/categories-server.ts');
 class FakeDb {
+    cache = new Map();
     data = new Map();
     readSizes = [];
     seq = 0;
@@ -120,8 +135,82 @@ test('restored KEO draft stays private until a published projection exists', asy
     assert.equal(db.data.get('products/' + product.id).status, 'draft');
     assert.ok(!(await getBrowseProductsServer(true)).some(p => p.id === product.id));
     assert.equal(await getProductDetailBySlugServer(product.slug, true), undefined);
-    db.data.set('publicProducts/' + product.id, { ...product, status: 'published' });
+    await commitContentBatch('products', product.id, 2, [], (tx) => {
+        tx.set(db.collection('publicProducts').doc(product.id), { ...product, status: 'published' });
+    });
     assert.ok((await getBrowseProductsServer(false)).some(p => p.id === product.id));
     assert.ok(await getProductDetailBySlugServer(product.slug, false));
 });
 test('import rejects media purged after its source snapshot was cached',async()=>{const db=setup();const {writeImported}=await import('../lib/categories-server.ts');await assert.rejects(()=>writeImported(db.collection('looks').doc('a'),{revision:1,category:'wigs',mediaIds:['gone']},'looks',0,'a','publicLooks',{media:[{src:'https://deleted.test/image'}]}));assert.equal(db.data.has('publicLooks/a'),false);});
+
+test('browse, detail, variants and unknown slugs share a single published catalogue', async () => {
+    const db = setup();
+    const { getBrowseProductsServer, getProductDetailBySlugServer } = await import('../lib/public-products-server.ts');
+    const product = { slug: 'wave', title: 'Wave', status: 'published', description: 'Natural wave', category: 'bundles',
+        variants: [{ id: 'short', slug: 'wave-short' }, { id: 'long', slug: 'wave-long' }] };
+    db.data.set('publicProducts/p', product);
+    db.data.set('publicProducts/d', { ...product, slug: 'draft', status: 'draft' });
+    const [items, detail] = await Promise.all([getBrowseProductsServer(false), getProductDetailBySlugServer('wave-long', false)]);
+    assert.deepEqual(items.map((item) => item.slug), ['wave']);
+    assert.equal(detail?.initialVariantId, 'long');
+    assert.equal(detail?.product.description, 'Natural wave');
+    assert.equal((await getProductDetailBySlugServer('wave', false))?.initialVariantId, 'short');
+    assert.equal(await getProductDetailBySlugServer('draft', false), undefined);
+    assert.equal(await getProductDetailBySlugServer('missing', false), undefined);
+    assert.deepEqual(db.readSizes, [2]);
+});
+
+test('a production build does not read Firestore or cache fallback content', async () => {
+    const db = setup();
+    const { getPublicCategoryRegistry, readPublicSite } = await import('../lib/public-store-server.ts');
+    const { getBrowseProductsServer } = await import('../lib/public-products-server.ts');
+    const previous = process.env.NEXT_PHASE;
+    process.env.NEXT_PHASE = 'phase-production-build';
+    let attempts = 0;
+    db.collection = () => { attempts++; throw new Error('unexpected build read'); };
+    try {
+        assert.equal((await getPublicCategoryRegistry('products')).revision, 0);
+        assert.equal(await readPublicSite(), undefined);
+        assert.deepEqual(await getBrowseProductsServer(false), []);
+        assert.equal(attempts, 0);
+        assert.equal(db.cache.size, 0);
+    } finally {
+        if (previous === undefined) delete process.env.NEXT_PHASE;
+        else process.env.NEXT_PHASE = previous;
+    }
+});
+
+test('quota exhaustion falls back only for public pages, backs off and recovers', async (t) => {
+    const db = setup();
+    const { getPublicCategoryRegistry } = await import('../lib/public-store-server.ts');
+    const { getCategoryRegistry } = await import('../lib/categories-server.ts');
+    const { getBrowseProductsServer, getProductDetailBySlugServer } = await import('../lib/public-products-server.ts');
+    const { getPublicLooksServer } = await import('../lib/public-looks-server.ts');
+    const { getPublicBusinessServer } = await import('../lib/public-business-server.ts');
+    const { getPublicSiteContentServer } = await import('../lib/public-content-server.ts');
+    const originalCollection = db.collection.bind(db);
+    let attempts = 0;
+    t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+    db.collection = () => {
+        attempts++;
+        const fail = async () => { throw Object.assign(new Error('Quota exceeded'), { code: 8 }); };
+        return { where() { return this; }, limit() { return this; }, doc() { return this; }, get: fail };
+    };
+    assert.ok((await getPublicCategoryRegistry('products')).entries.length);
+    assert.ok((await getPublicBusinessServer()).name);
+    assert.ok((await getPublicSiteContentServer()).homeHeading);
+    assert.deepEqual(await getBrowseProductsServer(true), []);
+    assert.deepEqual(await getPublicLooksServer(), []);
+    assert.equal(db.cache.size, 0);
+    const failedReads = attempts;
+    assert.equal(await getProductDetailBySlugServer('wave', false), null);
+    assert.equal((await getPublicCategoryRegistry('products')).revision, 0);
+    assert.equal(attempts, failedReads);
+    await assert.rejects(() => getCategoryRegistry('products'), /Quota exceeded/);
+    db.collection = originalCollection;
+    db.data.set('categoryRegistries/products', { revision: 7, entries: [{ id: 'wave', label: 'Wave' }] });
+    db.data.set('publicProducts/p', { status: 'published', slug: 'wave', title: 'Wave' });
+    t.mock.timers.tick(61_000);
+    assert.equal((await getPublicCategoryRegistry('products')).revision, 7);
+    assert.equal((await getProductDetailBySlugServer('wave', false))?.product.id, 'p');
+});

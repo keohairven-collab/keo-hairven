@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import { revalidatePath } from "next/cache";
 import { NextRequest } from "next/server";
 import { requireAdminApi, noStoreJson } from "@/lib/admin-api";
@@ -33,6 +34,7 @@ export async function POST(request: NextRequest, ctx: {
         if (!Number.isInteger(body.expectedRevision) || !["create", "rename", "describe", "reorder", "delete"].includes(body.operation?.type))
             throw Error("Invalid category request.");
         const registry = await mutateCategoryRegistry(group, body.expectedRevision, body.operation as CategoryOperation, auth.session);
+        expirePublic(`categories-${group}`);
         revalidatePath("/", "layout");
         revalidatePath("/collections");
         revalidatePath("/products");

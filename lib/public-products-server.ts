@@ -1,4 +1,6 @@
-import { getStarterSuppressions, getCategoryRegistry } from "@/lib/categories-server";
+import { getStarterSuppressions } from "@/lib/categories-server";
+import { getPublicCategoryRegistry } from "@/lib/public-store-server";
+import { publicRead } from "@/lib/storefront-cache";
 import "server-only";
 import { getAdminDb } from "@/lib/firebase-admin";
 import {
@@ -64,7 +66,7 @@ function validVariants(raw: unknown, fallback: BrowseProduct): ProductVariant[] 
   });
 }
 
-function browseFromDoc(id: string, raw: Record<string, any>): BrowseProduct | null {
+function browseFromDoc(id: string, raw: Record<string, any>): (BrowseProduct & { variants: ProductVariant[] }) | null {
   if (raw.status !== "published" || typeof raw.slug !== "string" || typeof raw.title !== "string")
     return null;
   const category = typeof raw.category === "string" ? raw.category : null;
@@ -116,16 +118,31 @@ async function suppressedProductIds() {
   }
   return ids;
 }
+
+// All collection, product, variant, boutique and sitemap URLs share this one
+// published projection. No private drafts or arbitrary slug keys enter the cache.
+const readCatalogue = publicRead("products", async (db) => {
+  const snap = await db.collection("publicProducts").limit(250).get();
+  const items = snap.docs.flatMap((doc) => {
+    const raw = doc.data();
+    const browse = browseFromDoc(doc.id, raw);
+    if (!browse) return [];
+    const description = typeof raw.description === "string"
+      ? raw.description
+      : "Ask KEO to confirm current availability and product details.";
+    return [{ browse, description }];
+  });
+  return { items, hasPublishedProducts: !snap.empty };
+});
+
 export async function getBrowseProductsServer(allowPreview: boolean) {
-  const db = getAdminDb();
-  if (!db) return getBrowseProducts(allowPreview);
+  if (!getAdminDb()) return getBrowseProducts(allowPreview);
+  const catalogue = await readCatalogue();
+  if (!catalogue) return [];
   try {
-    const snap = await db.collection("publicProducts").limit(250).get();
-    const products = snap.docs
-      .map((doc) => browseFromDoc(doc.id, doc.data()))
-      .filter((item): item is BrowseProduct => Boolean(item));
+    const products = catalogue.items.map(({ browse }) => browse);
     const suppressed = allowPreview && !products.length ? await suppressedProductIds() : new Set<string>();
-    const registry = await getCategoryRegistry("products");
+    const registry = await getPublicCategoryRegistry("products");
     return (
       products.length ? products : getBrowseProducts(allowPreview).filter((p) => !suppressed.has(p.id))
     ).map((p) => ({
@@ -140,23 +157,15 @@ export async function getBrowseProductsServer(allowPreview: boolean) {
 export async function getProductDetailBySlugServer(
   slug: string,
   allowPreview: boolean,
-): Promise<{ product: ProductDetailModel; initialVariantId: string } | undefined> {
-  const db = getAdminDb();
-  if (db) {
+): Promise<{ product: ProductDetailModel; initialVariantId: string } | undefined | null> {
+  if (getAdminDb()) {
+    const catalogue = await readCatalogue();
+    if (!catalogue) return null;
     try {
-      const snap = await db.collection("publicProducts").limit(250).get();
-      const hasPublishedProducts = !snap.empty;
-      for (const doc of snap.docs) {
-        const raw = doc.data();
-        const browse = browseFromDoc(doc.id, raw);
-        if (!browse) continue;
-        const variants = validVariants(raw.variants, browse);
+      for (const { browse, description } of catalogue.items) {
+        const variants = browse.variants;
         const initial = variants.find((variant) => variant.slug === slug);
         if (browse.slug === slug || initial) {
-          const description =
-            typeof raw.description === "string"
-              ? raw.description
-              : "Ask KEO to confirm current availability and product details.";
           const product: ProductDetailModel = {
             id: browse.id,
             familyTitle: browse.title,
@@ -181,12 +190,11 @@ export async function getProductDetailBySlugServer(
           return { product, initialVariantId: initial?.id || variants[0].id };
         }
       }
-      if (hasPublishedProducts || !allowPreview) return undefined;
+      if (catalogue.hasPublishedProducts || !allowPreview) return undefined;
       const preview = getBrowseProducts(true).find((p) => p.slug === slug);
       if (preview && (await suppressedProductIds()).has(preview.id)) return undefined;
     } catch {
       return undefined;
-      // fall through to design preview
     }
   }
   return getProductDetailBySlug(slug, allowPreview);

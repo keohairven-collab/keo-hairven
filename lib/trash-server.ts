@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { FieldValue, Timestamp, FieldPath, type Transaction } from "firebase-admin/firestore";
@@ -27,12 +28,17 @@ async function mediaIsReferenced(tx: Transaction, id: string, raw: Record<string
 function audit(tx: Transaction, actor: string, action: string, id: string) { tx.set(getAdminDb()!.collection("adminAudit").doc(), { actor, action, entityId: id, createdAt: FieldValue.serverTimestamp() }); }
 function checkRevision(raw: Record<string, any>, expectedRevision?: number) { if (expectedRevision !== undefined && raw.revision !== expectedRevision)
     throw Error("This item changed. Refresh and try again."); }
+function expireProjection(kind: TrashKind) {
+    if (kind === "products" || kind === "looks") expirePublic(kind);
+    if (kind === "faqs") expirePublic("faqs", "starter-faqs");
+}
+
 export async function trashRecord(kind: TrashKind, id: string, expectedRevision: number | undefined, actor: string) {
     const db = getAdminDb();
     if (!db)
         throw Error("Database unavailable.");
     const ref = db.collection(kind).doc(id);
-    return db.runTransaction(async (tx) => {
+    const result = await db.runTransaction(async (tx) => {
         const snap = await tx.get(ref);
         if (!snap.exists)
             throw Error("Item not found.");
@@ -52,6 +58,8 @@ export async function trashRecord(kind: TrashKind, id: string, expectedRevision:
         audit(tx, actor, `${kind}.trash`, id);
         return { revision };
     });
+    expireProjection(kind);
+    return result;
 }
 export async function restoreRecord(kind: TrashKind, id: string, expectedRevision: number | undefined, actor: string) {
     const db = getAdminDb();
@@ -114,6 +122,7 @@ export async function purgeRecord(kind: TrashKind, id: string, options: {
         audit(tx, options.actor, `${kind}.purge`, id);
         return "deleted" as const;
     });
+    if (result === "deleted") expireProjection(kind);
     if (result !== "claimed")
         return result;
     if (media?.publicId) {

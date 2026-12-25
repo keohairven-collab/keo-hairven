@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import { NextRequest } from "next/server";
 import { getAdminAiSettings, updateAdminAiSettings } from "@/lib/admin-ai";
 import { noStoreJson, requireAdminApi } from "@/lib/admin-api";
@@ -25,5 +26,6 @@ export async function PATCH(request: NextRequest) {
     expectedRevision: Number(body.expectedRevision || 0),
   });
   if (!result.ok) return noStoreJson(result, { status: result.code === "conflict" ? 409 : result.code === "validation" ? 400 : 500 });
+  expirePublic("chat");
   return noStoreJson({ ok: true, revision: result.revision, settings: await getAdminAiSettings(), message: "KEO Muse settings saved." });
 }

@@ -1,4 +1,6 @@
-import {getStarterSuppressions} from "@/lib/categories-server";
+import { getStarterSuppressions } from "@/lib/categories-server";
+import { readPublicSite } from "@/lib/public-store-server";
+import { publicRead } from "@/lib/storefront-cache";
 import "server-only";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { publicFaqs, type FaqItem } from "@/lib/faqs";
@@ -17,22 +19,24 @@ function fromDoc(id: string, raw: Record<string, any>): (FaqItem & { sortOrder: 
   };
 }
 
+const readPublishedFaqs = publicRead("faqs", async (db) => {
+  const snap = await db.collection("publicFaqs").limit(100).get();
+  return snap.docs
+    .map((doc) => fromDoc(doc.id, doc.data()))
+    .filter((item): item is FaqItem & { sortOrder: number } => Boolean(item))
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map(({ sortOrder: _sortOrder, ...faq }) => faq);
+});
+
+const readStarterFaqs = publicRead("starter-faqs", async () => {
+  const suppressed = await getStarterSuppressions("faqs");
+  return publicFaqs.filter((item) => !suppressed.has(item.id));
+});
+
 export async function getPublicFaqsServer(): Promise<FaqItem[]> {
-  const db = getAdminDb();
-  if (!db) return publicFaqs;
-  try {
-    const [site, snap] = await Promise.all([
-      db.collection("publicSettings").doc("site").get(),
-      db.collection("publicFaqs").limit(100).get(),
-    ]);
-    const published = site.exists && site.data()?.content?.published === true;
-    if (!published){const suppressed=await getStarterSuppressions("faqs");return publicFaqs.filter(f=>!suppressed.has(f.id));}
-    return snap.docs
-      .map((doc) => fromDoc(doc.id, doc.data()))
-      .filter((item): item is FaqItem & { sortOrder: number } => Boolean(item))
-      .sort((a, b) => a.sortOrder - b.sortOrder)
-      .map(({ sortOrder: _sortOrder, ...faq }) => faq);
-  } catch {
-    return [];
-  }
+  if (!getAdminDb()) return publicFaqs;
+  const site = await readPublicSite();
+  if (!site) return [];
+  const faqs = site.content?.published === true ? await readPublishedFaqs() : await readStarterFaqs();
+  return faqs ?? [];
 }

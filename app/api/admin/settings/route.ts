@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
 import { NextRequest } from "next/server";
@@ -69,6 +70,7 @@ export async function PATCH(request: NextRequest) {
       return { nextRevision, publicBusiness };
     });
 
+    expirePublic("settings");
     await logBusinessAdminAction(auth.session.email, "settings.business.update");
     revalidatePath("/", "layout");
     revalidatePath("/contact");

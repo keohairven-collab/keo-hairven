@@ -1,5 +1,5 @@
 import "server-only";
-import { getAdminDb } from "@/lib/firebase-admin";
+import { readPublicSite } from "@/lib/public-store-server";
 import {
   defaultPublicBusinessSettings,
   displayPhoneFromE164,
@@ -35,13 +35,5 @@ function fromRaw(raw: unknown): PublicBusinessSettings {
 }
 
 export async function getPublicBusinessServer(): Promise<PublicBusinessSettings> {
-  const db = getAdminDb();
-  if (!db) return defaultPublicBusinessSettings;
-  try {
-    const snap = await db.collection("publicSettings").doc("site").get();
-    if (!snap.exists) return defaultPublicBusinessSettings;
-    return fromRaw(snap.data()?.business);
-  } catch {
-    return defaultPublicBusinessSettings;
-  }
+  return fromRaw((await readPublicSite())?.business);
 }

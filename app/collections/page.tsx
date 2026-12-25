@@ -7,7 +7,7 @@ import { WhatsAppCta } from "@/components/WhatsAppCta";
 import { CollectionCards } from "@/components/CollectionCards";
 import { buildProductCollections } from "@/lib/collections";
 import { getBrowseProductsServer } from "@/lib/public-products-server";
-import { getCategoryRegistry } from "@/lib/categories-server";
+import { getPublicCategoryRegistry } from "@/lib/public-store-server";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 export default async function CollectionsPage() {
   const [products, categoryRegistry] = await Promise.all([
     getBrowseProductsServer(false),
-    getCategoryRegistry("products"),
+    getPublicCategoryRegistry("products"),
   ]);
   const collections = buildProductCollections(categoryRegistry.entries, products);
   return (

@@ -1,5 +1,5 @@
 import { CategoryProvider } from "@/components/CategoryProvider";
-import { getCategoryRegistry } from "@/lib/categories-server";
+import { getPublicCategoryRegistry } from "@/lib/public-store-server";
 import type { Metadata, Viewport } from "next";
 import { PublicBusinessProvider } from "@/components/PublicBusinessProvider";
 import { getPublicBusinessServer } from "@/lib/public-business-server";
@@ -12,6 +12,9 @@ import "./studio.css";
 import "./boutique.css";
 import "./house.css";
 import { KeoMuse } from "@/components/KeoMuse";
+
+// Keep public pages request-rendered. Only successful public data reads are cached.
+export const revalidate = 0;
 
 const siteUrl = getSiteUrl();
 
@@ -64,8 +67,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const business = await getPublicBusinessServer();
-  const [products,gallery]=await Promise.all([getCategoryRegistry("products"),getCategoryRegistry("gallery")]);
+  const [business, products, gallery] = await Promise.all([
+    getPublicBusinessServer(),
+    getPublicCategoryRegistry("products"),
+    getPublicCategoryRegistry("gallery"),
+  ]);
   const sameAs = [business.instagramUrl, business.tiktokUrl].filter((value): value is string => Boolean(value));
   const jsonLd = {
     "@context": "https://schema.org",

@@ -1,6 +1,5 @@
 import "server-only";
 import type { MetadataRoute } from "next";
-import { getAdminDb } from "@/lib/firebase-admin";
 import { getPublicLooksServer } from "@/lib/public-looks-server";
 import { getBrowseProductsServer } from "@/lib/public-products-server";
 import { getSiteUrl } from "@/lib/site-url";
@@ -10,27 +9,11 @@ async function publishedProductSlugs() {
   const slugs = new Set<string>();
   const products = await getBrowseProductsServer(false);
   for (const product of products) {
-    if (!product.designPreview && product.status === "published") slugs.add(product.slug);
-  }
-
-  const db = getAdminDb();
-  if (!db) return [...slugs];
-  try {
-    const snap = await db.collection("publicProducts").limit(250).get();
-    for (const doc of snap.docs) {
-      const raw = doc.data() as Record<string, unknown>;
-      if (raw.status !== "published") continue;
-      if (typeof raw.slug === "string" && raw.slug) slugs.add(raw.slug);
-      if (Array.isArray(raw.variants)) {
-        for (const variant of raw.variants) {
-          if (variant && typeof variant === "object" && typeof (variant as Record<string, unknown>).slug === "string") {
-            slugs.add(String((variant as Record<string, unknown>).slug));
-          }
-        }
-      }
+    if (product.designPreview || product.status !== "published") continue;
+    slugs.add(product.slug);
+    for (const variant of product.variants || []) {
+      if (variant.slug) slugs.add(variant.slug);
     }
-  } catch {
-    // The public list slugs above are still safe to expose if Firestore is temporarily unavailable.
   }
   return [...slugs];
 }

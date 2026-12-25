@@ -26,7 +26,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return {
       // Keep the public sitemap URL while avoiding XML route packaging issues.
-      beforeFiles: [{ source: "/sitemap.xml", destination: "/api/site-map" }],
+      beforeFiles: [
+        { source: "/sitemap.xml", destination: "/api/site-map" },
+        { source: "/favicon.ico", destination: "/assets/brand/keo-hairven-icon.png" },
+      ],
     };
   },
   async headers() {

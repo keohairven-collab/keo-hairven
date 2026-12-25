@@ -1,4 +1,5 @@
 import "server-only";
+import { publicRead } from "@/lib/storefront-cache";
 import crypto from "node:crypto";
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { getAdminDb } from "@/lib/firebase-admin";
@@ -152,23 +153,19 @@ export async function getAdminAiSettings(): Promise<AdminAiSettings> {
   }
 }
 
+// Cache only the public widget text and switch. Model connections, rate limits
+// and the decision to answer a chat still use the live runtime settings.
+const readChatConfig = publicRead("chat", async (db): Promise<PublicAiConfig> => {
+  const snap = await db.collection(PUBLIC_REF[0]).doc(PUBLIC_REF[1]).get();
+  const data = snap.exists ? snap.data() : (await db.collection(SETTINGS_REF[0]).doc(SETTINGS_REF[1]).get()).data();
+  return {
+    enabled: data?.enabled !== false,
+    welcomeMessage: String(data?.welcomeMessage || DEFAULT_AI_WELCOME),
+  };
+});
+
 export async function getPublicAiConfig(): Promise<PublicAiConfig> {
-  const db = getAdminDb();
-  if (!db) return { enabled: true, welcomeMessage: DEFAULT_AI_WELCOME };
-  try {
-    const snap = await db.collection(PUBLIC_REF[0]).doc(PUBLIC_REF[1]).get();
-    if (!snap.exists) {
-      const admin = await getAdminAiSettings();
-      return { enabled: admin.enabled, welcomeMessage: admin.welcomeMessage };
-    }
-    const data = snap.data() || {};
-    return {
-      enabled: data.enabled !== false,
-      welcomeMessage: String(data.welcomeMessage || DEFAULT_AI_WELCOME),
-    };
-  } catch {
-    return { enabled: true, welcomeMessage: DEFAULT_AI_WELCOME };
-  }
+  return (await readChatConfig()) ?? { enabled: true, welcomeMessage: DEFAULT_AI_WELCOME };
 }
 
 export async function updateAdminAiSettings(input: { enabled: boolean; welcomeMessage: string; dailyCap: number; expectedRevision: number }) {

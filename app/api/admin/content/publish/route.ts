@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import { validateMediaAssignment } from "@/lib/categories-server";
 import { FieldValue } from "firebase-admin/firestore";
 import { revalidatePath } from "next/cache";
@@ -116,6 +117,7 @@ export async function POST(request: NextRequest) {
     }, { merge: true });
     });
 
+    expirePublic("settings", "faqs", "starter-faqs");
     await logContentAdminAction(auth.session.email, "content.publish");
     revalidatePath("/", "layout");
     revalidatePath("/faq");

@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import {getStarterMediaLibrary} from "@/lib/admin-media";
 import "server-only";
 import { randomUUID } from "node:crypto";
@@ -76,6 +77,7 @@ export async function commitContentBatch(kind: "products" | "looks" | "services"
         await validateMediaAssignment(tx, mediaIds);
         write(tx);
     });
+    if (kind === "products" || kind === "looks") expirePublic(kind);
 }
 export async function getStarterSuppressions(kind: string) { const db = getAdminDb(); if (!db)
     return new Set<string>(); const s = await db.collection("starterSuppressions").where("kind", "==", kind).get(); return new Set(s.docs.map(d => String(d.data().sourceStarterId))); }

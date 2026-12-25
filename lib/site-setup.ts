@@ -1,3 +1,4 @@
+import { expirePublic } from "@/lib/storefront-cache";
 import {getStarterSuppressions,getCategoryRegistry,writeCategorized,writeImported,validateMediaAssignment} from "@/lib/categories-server";
 import "server-only";
 
@@ -336,6 +337,7 @@ export async function importCurrentSiteAsManagedData(actor: string | undefined, 
     await statusRef.set({ ...result, completedAt: FieldValue.serverTimestamp(), completedBy: actor || "owner" });
     await db.collection("adminAudit").add({ actor: actor || "owner", action: "site.import-current-content", entityId: "site", success: true, createdAt: FieldValue.serverTimestamp() }).catch(() => undefined);
 
+    expirePublic("settings", "faqs", "starter-faqs", "products", "looks");
     for (const path of ["/", "/products", "/gallery", "/services", "/about", "/faq", "/contact", "/admin", "/admin/products", "/admin/gallery", "/admin/services", "/admin/media", "/admin/content", "/admin/settings"]) {
       revalidatePath(path);
     }

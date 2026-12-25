@@ -4,7 +4,7 @@ import { shopBays } from "@/lib/house";
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
-import { getCategoryRegistry } from "@/lib/categories-server";
+import { getPublicCategoryRegistry } from "@/lib/public-store-server";
 import { getBrowseProductsServer } from "@/lib/public-products-server";
 import { buildProductCollections } from "@/lib/collections";
 
@@ -22,7 +22,7 @@ export default async function BoutiquePage({
   const [params, products, categories] = await Promise.all([
     searchParams,
     getBrowseProductsServer(false),
-    getCategoryRegistry("products"),
+    getPublicCategoryRegistry("products"),
   ]);
   const collections = buildProductCollections(categories.entries, products);
   return (

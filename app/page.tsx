@@ -17,7 +17,7 @@ import { CollectionCards } from "@/components/CollectionCards";
 import { getPublicSiteContentServer } from "@/lib/public-content-server";
 import { getBrowseProductsServer } from "@/lib/public-products-server";
 import { getPublicLooksServer } from "@/lib/public-looks-server";
-import { getCategoryRegistry } from "@/lib/categories-server";
+import { getPublicCategoryRegistry } from "@/lib/public-store-server";
 import { buildProductCollections } from "@/lib/collections";
 import type { HomeSectionKey } from "@/lib/home-sections";
 
@@ -27,7 +27,7 @@ export default async function HomePage() {
   const [products, content, categories, looks] = await Promise.all([
     getBrowseProductsServer(false),
     getPublicSiteContentServer(),
-    getCategoryRegistry("products"),
+    getPublicCategoryRegistry("products"),
     getPublicLooksServer(),
   ]);
   const collections = buildProductCollections(categories.entries, products);

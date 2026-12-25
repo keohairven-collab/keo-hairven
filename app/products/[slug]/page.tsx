@@ -1,3 +1,4 @@
+import { UnavailableItem } from "@/components/UnavailableItem";
 import { cache } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -17,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const previewMode = isProductDesignPreviewEnabled();
   const resolved = await loadItem(slug, previewMode);
+  if (resolved === null) return { title: "Temporarily unavailable" };
   if (!resolved) return { title: "Product not found" };
 
   const initialVariant =
@@ -40,6 +42,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const { slug } = await params;
   const previewMode = isProductDesignPreviewEnabled();
   const resolved = await loadItem(slug, previewMode);
+  if (resolved === null) return <UnavailableItem href={`/products/${encodeURIComponent(slug)}`} />;
   if (!resolved) notFound();
 
   const initialVariant =

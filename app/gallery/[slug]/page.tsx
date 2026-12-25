@@ -1,3 +1,4 @@
+import { UnavailableItem } from "@/components/UnavailableItem";
 import { ShopIcon } from "@/components/ShopIcons";
 import { cache } from "react";
 import { Heart } from "@/components/Favourites";
@@ -30,6 +31,7 @@ function priceLabel(look: PublicLook) {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const look = await loadItem(slug);
+  if (look === null) return { title: "Temporarily unavailable" };
   if (!look) return { title: "Look not found" };
   const image = look.media.find((item) => item.kind === "image")?.src;
   return {
@@ -47,6 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LookDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const [look, business] = await Promise.all([loadItem(slug), getPublicBusinessServer()]);
+  if (look === null) return <UnavailableItem href={`/gallery/${encodeURIComponent(slug)}`} />;
   if (!look) notFound();
   const canonicalUrl = lookCanonicalUrl(look.slug);
   return (

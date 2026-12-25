@@ -1,5 +1,6 @@
 import {getStarterSuppressions} from "@/lib/categories-server";
-import { getCategoryRegistry } from "@/lib/categories-server";
+import { getPublicCategoryRegistry } from "@/lib/public-store-server";
+import { publicRead } from "@/lib/storefront-cache";
 import "server-only";
 import { getAdminDb } from "@/lib/firebase-admin";
 import { publicLooks, type LookCategory, type LookMedia, type LookProvenance, type PublicLook } from "@/lib/gallery";
@@ -49,42 +50,42 @@ function fromDoc(id: string, raw: Record<string, any>): PublicLook | null {
   };
 }
 
-async function suppressedStarterIds() {
-  const db = getAdminDb();
-  if (!db) return new Set<string>();
-  try {
-    const snap = await db.collection("looks").get();
-    const durable=await getStarterSuppressions("looks");
-    return new Set([ ...durable, ...
-      snap.docs
-        .map((doc) => doc.data())
-        .filter((data) => data.suppressStarterPublic === true)
-        .map((data) => data.sourceStarterId)
-        .filter((value): value is string => typeof value === "string" && value.length > 0)
-    ]);
-  } catch {
-    return new Set<string>();
+const readPublishedLooks = publicRead("looks", async (db) => {
+  const [snap, hidden, suppressed] = await Promise.all([
+    db.collection("publicLooks").limit(250).get(),
+    db.collection("looks").where("suppressStarterPublic", "==", true).get(),
+    getStarterSuppressions("looks"),
+  ]);
+  for (const doc of hidden.docs) {
+    const id = doc.data().sourceStarterId;
+    if (typeof id === "string" && id) suppressed.add(id);
   }
+  const bySlug = new Map<string, PublicLook>();
+  for (const look of publicLooks) {
+    if (!suppressed.has(look.id)) bySlug.set(look.slug, look);
+  }
+  for (const doc of snap.docs) {
+    const look = fromDoc(doc.id, doc.data());
+    if (look) bySlug.set(look.slug, look);
+  }
+  return [...bySlug.values()];
+});
+
+async function labelledLooks() {
+  if (!getAdminDb()) return publicLooks;
+  const [looks, registry] = await Promise.all([readPublishedLooks(), getPublicCategoryRegistry("gallery")]);
+  return looks?.map((look) => ({
+    ...look,
+    categoryLabel: registry.entries.find((entry) => entry.id === look.category)?.label || look.categoryLabel,
+  }));
 }
 
 export async function getPublicLooksServer(): Promise<PublicLook[]> {
-  const db = getAdminDb();
-  if (!db) return publicLooks;
-  try {
-    const [snap, suppressed] = await Promise.all([db.collection("publicLooks").limit(250).get(), suppressedStarterIds()]);
-    const live = snap.docs.map((doc) => fromDoc(doc.id, doc.data())).filter((item): item is PublicLook => Boolean(item));
-    const baseline = publicLooks.filter((look) => !suppressed.has(look.id));
-    const bySlug = new Map<string, PublicLook>();
-    baseline.forEach((look) => bySlug.set(look.slug, look));
-    live.forEach((look) => bySlug.set(look.slug, look));
-    const registry=await getCategoryRegistry("gallery");
-    return [...bySlug.values()].map(look=>({...look,categoryLabel:registry.entries.find(e=>e.id===look.category)?.label||look.categoryLabel}));
-  } catch {
-    return [];
-  }
+  return (await labelledLooks()) ?? [];
 }
 
-export async function getPublicLookBySlugServer(slug: string): Promise<PublicLook | undefined> {
-  const looks = await getPublicLooksServer();
+export async function getPublicLookBySlugServer(slug: string): Promise<PublicLook | undefined | null> {
+  const looks = await labelledLooks();
+  if (!looks) return null;
   return looks.find((look) => look.slug === slug && look.status === "published");
 }
