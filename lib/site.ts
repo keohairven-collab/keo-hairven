@@ -14,6 +14,11 @@ export const site = {
   whatsappE164: defaultPublicBusinessSettings.whatsappE164,
 } as const;
 
+export const publicContactEmails = [
+  { label: "Business enquiries", address: "business@keohairven.com" },
+  { label: "General contact", address: "contact@keohairven.com" },
+] as const;
+
 function encodeWhatsAppText(message: string) {
   return encodeURIComponent(message).replace(/[!'()*]/g, (character) =>
     `%${character.charCodeAt(0).toString(16).toUpperCase()}`

@@ -6,7 +6,7 @@ import { WhatsAppCta } from "@/components/WhatsAppCta";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contact KEO Hairven on WhatsApp about hair, wigs, extensions or delivery enquiries.",
+  description: "Contact KEO Hairven by email or WhatsApp about hair, wigs, extensions or delivery enquiries.",
   alternates: { canonical: "/contact" },
 };
 

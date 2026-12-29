@@ -5,7 +5,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { MuseTrigger } from "@/components/MuseTrigger";
 import { BrandSelect } from "@/components/BrandSelect";
 import { usePublicBusiness } from "@/components/PublicBusinessProvider";
-import { whatsappUrl } from "@/lib/site";
+import { publicContactEmails, whatsappUrl } from "@/lib/site";
 
 type Topic = "hair" | "products" | "waybill" | "other";
 
@@ -95,6 +95,15 @@ export function ContactEnquiry() {
           <div>
             <b>Waybill enquiries</b>
             <p>{business.deliveryNote}</p>
+          </div>
+          <div>
+            <b>Email us</b>
+            {publicContactEmails.map(({ label, address }) => (
+              <p key={address}>
+                <span>{label}: </span>
+                <a href={`mailto:${address}`}>{address}</a>
+              </p>
+            ))}
           </div>
         </div>
 

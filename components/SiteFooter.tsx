@@ -3,6 +3,7 @@ import { ShopIcon } from "@/components/ShopIcons";
 import Image from "next/image";
 import Link from "next/link";
 import { usePublicBusiness } from "@/components/PublicBusinessProvider";
+import { publicContactEmails } from "@/lib/site";
 export function SiteFooter() {
   const business = usePublicBusiness();
   return (
@@ -38,6 +39,11 @@ export function SiteFooter() {
             Start a conversation <ShopIcon name="diagonal" size={17} />
           </Link>
         )}
+        {publicContactEmails.map(({ label, address }) => (
+          <a key={address} href={`mailto:${address}`} aria-label={`${label}: ${address}`}>
+            {address}
+          </a>
+        ))}
         <p>{business.publicLocation}</p>
         {business.instagramUrl && (
           <a href={business.instagramUrl} target="_blank" rel="noopener noreferrer">
