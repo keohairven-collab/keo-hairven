@@ -5,7 +5,7 @@ import { FormEvent, useMemo, useRef, useState } from "react";
 import { MuseTrigger } from "@/components/MuseTrigger";
 import { BrandSelect } from "@/components/BrandSelect";
 import { usePublicBusiness } from "@/components/PublicBusinessProvider";
-import { publicContactEmails, whatsappUrl } from "@/lib/site";
+import { whatsappUrl } from "@/lib/site";
 
 type Topic = "hair" | "products" | "waybill" | "other";
 
@@ -32,6 +32,10 @@ async function copyText(value: string) {
 
 export function ContactEnquiry() {
   const business = usePublicBusiness();
+  const publicContactEmails = [
+    { label: "Business enquiries", address: business.businessEmail },
+    { label: "General contact", address: business.generalEmail },
+  ];
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const [topic, setTopic] = useState<Topic>("products");
   const [name, setName] = useState("");

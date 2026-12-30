@@ -10,6 +10,8 @@ export type PublicBusinessSettings = {
   address?: string;
   hours?: string;
   deliveryNote: string;
+  businessEmail: string;
+  generalEmail: string;
   instagramUrl?: string;
   tiktokUrl?: string;
 };
@@ -31,6 +33,8 @@ export const defaultPublicBusinessSettings: PublicBusinessSettings = {
   whatsappDisplay: "",
   publicLocation: "Nigeria",
   deliveryNote: "Delivery location, fees and timing are confirmed in conversation before purchase.",
+  businessEmail: "business@keohairven.com",
+  generalEmail: "contact@keohairven.com",
 };
 
 export const defaultAdminBusinessSettings: AdminBusinessSettings = {
@@ -42,6 +46,8 @@ export const defaultAdminBusinessSettings: AdminBusinessSettings = {
   address: "",
   hours: "",
   deliveryNote: defaultPublicBusinessSettings.deliveryNote,
+  businessEmail: defaultPublicBusinessSettings.businessEmail,
+  generalEmail: defaultPublicBusinessSettings.generalEmail,
   instagramUrl: "",
   tiktokUrl: "",
 };
@@ -100,6 +106,8 @@ export function sanitiseBusinessSettings(input: Partial<AdminBusinessSettings>):
     address: clean(input.address, 300),
     hours: clean(input.hours, 300),
     deliveryNote: clean(input.deliveryNote, 500, defaultAdminBusinessSettings.deliveryNote),
+    businessEmail: clean(input.businessEmail, 254, defaultAdminBusinessSettings.businessEmail),
+    generalEmail: clean(input.generalEmail, 254, defaultAdminBusinessSettings.generalEmail),
     instagramUrl: cleanOptionalUrl(input.instagramUrl, "instagram"),
     tiktokUrl: cleanOptionalUrl(input.tiktokUrl, "tiktok"),
   };
@@ -112,6 +120,14 @@ export function validateBusinessSettings(input: AdminBusinessSettings) {
   if (!isValidE164(input.whatsappE164)) fieldErrors.whatsappE164 = "Enter the WhatsApp number in international format, for example +2348012345678.";
   if (!input.publicLocation.trim()) fieldErrors.publicLocation = "Add the public location customers should see.";
   if (!input.deliveryNote.trim()) fieldErrors.deliveryNote = "Add a short waybill/delivery note.";
+  for (const [key, value, label] of [
+    ["businessEmail", input.businessEmail, "Business email"],
+    ["generalEmail", input.generalEmail, "General contact email"],
+  ] as const) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      fieldErrors[key] = `Enter a valid ${label.toLowerCase()}, for example hello@keohairven.com.`;
+    }
+  }
   for (const [key, value, domain] of [
     ["instagramUrl", input.instagramUrl, "instagram.com"],
     ["tiktokUrl", input.tiktokUrl, "tiktok.com"],
@@ -144,6 +160,8 @@ export function adminBusinessToPublic(input: AdminBusinessSettings, revision: nu
     ...(input.address.trim() ? { address: input.address.trim() } : {}),
     ...(input.hours.trim() ? { hours: input.hours.trim() } : {}),
     deliveryNote: input.deliveryNote.trim(),
+    businessEmail: input.businessEmail.trim(),
+    generalEmail: input.generalEmail.trim(),
     ...(input.instagramUrl.trim() ? { instagramUrl: input.instagramUrl.trim() } : {}),
     ...(input.tiktokUrl.trim() ? { tiktokUrl: input.tiktokUrl.trim() } : {}),
   };

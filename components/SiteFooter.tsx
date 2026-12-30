@@ -3,9 +3,12 @@ import { ShopIcon } from "@/components/ShopIcons";
 import Image from "next/image";
 import Link from "next/link";
 import { usePublicBusiness } from "@/components/PublicBusinessProvider";
-import { publicContactEmails } from "@/lib/site";
 export function SiteFooter() {
   const business = usePublicBusiness();
+  const publicContactEmails = [
+    { label: "Business enquiries", address: business.businessEmail },
+    { label: "General contact", address: business.generalEmail },
+  ];
   return (
     <footer className="site-footer" data-site-footer>
       <div className="footer-brand">

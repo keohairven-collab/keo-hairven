@@ -29,6 +29,8 @@ function fromRaw(raw: unknown): PublicBusinessSettings {
     ...(optional("address") ? { address: optional("address") } : {}),
     ...(optional("hours") ? { hours: optional("hours") } : {}),
     deliveryNote: optional("deliveryNote") || defaultPublicBusinessSettings.deliveryNote,
+    businessEmail: optional("businessEmail") || defaultPublicBusinessSettings.businessEmail,
+    generalEmail: optional("generalEmail") || defaultPublicBusinessSettings.generalEmail,
     ...(optional("instagramUrl") ? { instagramUrl: optional("instagramUrl") } : {}),
     ...(optional("tiktokUrl") ? { tiktokUrl: optional("tiktokUrl") } : {}),
   };

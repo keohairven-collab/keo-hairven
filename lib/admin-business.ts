@@ -19,6 +19,8 @@ function fromPrivateDoc(raw: Record<string, any> | undefined): AdminBusinessSett
     address: typeof business.address === "string" ? business.address : "",
     hours: typeof business.hours === "string" ? business.hours : "",
     deliveryNote: typeof business.deliveryNote === "string" ? business.deliveryNote : defaultAdminBusinessSettings.deliveryNote,
+    businessEmail: typeof business.businessEmail === "string" ? business.businessEmail : defaultAdminBusinessSettings.businessEmail,
+    generalEmail: typeof business.generalEmail === "string" ? business.generalEmail : defaultAdminBusinessSettings.generalEmail,
     instagramUrl: typeof business.instagramUrl === "string" ? business.instagramUrl : "",
     tiktokUrl: typeof business.tiktokUrl === "string" ? business.tiktokUrl : "",
   });
@@ -35,6 +37,8 @@ function fromPublicBusiness(raw: Record<string, any> | undefined, revision: numb
     address: typeof business.address === "string" ? business.address : "",
     hours: typeof business.hours === "string" ? business.hours : "",
     deliveryNote: typeof business.deliveryNote === "string" ? business.deliveryNote : defaultAdminBusinessSettings.deliveryNote,
+    businessEmail: typeof business.businessEmail === "string" ? business.businessEmail : defaultAdminBusinessSettings.businessEmail,
+    generalEmail: typeof business.generalEmail === "string" ? business.generalEmail : defaultAdminBusinessSettings.generalEmail,
     instagramUrl: typeof business.instagramUrl === "string" ? business.instagramUrl : "",
     tiktokUrl: typeof business.tiktokUrl === "string" ? business.tiktokUrl : "",
   });

@@ -65,6 +65,12 @@ export function AdminBusinessDetailsClient({ initialSettings, role, initialSetup
     if (!isValidE164(settings.whatsappE164)) errors.whatsappE164 = "Use international format, for example +2348012345678.";
     if (!settings.publicLocation.trim()) errors.publicLocation = "Add the general public location.";
     if (!settings.deliveryNote.trim()) errors.deliveryNote = "Add the waybill/delivery note.";
+    for (const [key, value, label] of [
+      ["businessEmail", settings.businessEmail, "Business email"],
+      ["generalEmail", settings.generalEmail, "General contact email"],
+    ] as const) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) errors[key] = `Enter a valid ${label.toLowerCase()}.`;
+    }
     for (const [key, value, host] of [["instagramUrl", settings.instagramUrl, "instagram.com"], ["tiktokUrl", settings.tiktokUrl, "tiktok.com"]] as const) {
       if (!value.trim()) continue;
       try {
@@ -125,6 +131,7 @@ export function AdminBusinessDetailsClient({ initialSettings, role, initialSetup
         {settings.address.trim() ? <div><b>Meeting point</b><p>{settings.address}</p></div> : null}
         {settings.hours.trim() ? <div><b>Opening hours</b><p>{settings.hours}</p></div> : null}
         <div><b>Waybill</b><p>{settings.deliveryNote || "Delivery details are confirmed on WhatsApp."}</p></div>
+        <div><b>Email us</b><p>{settings.businessEmail}</p><p>{settings.generalEmail}</p></div>
       </div>
       <a className="admin-settings-preview-phone" href={`tel:${normalizeWhatsAppE164(settings.whatsappE164)}`}>{displayPhone}</a>
       <a className="button button-primary" href={previewWhatsapp} target="_blank" rel="noopener noreferrer">Chat on WhatsApp ↗</a>
@@ -194,6 +201,16 @@ export function AdminBusinessDetailsClient({ initialSettings, role, initialSetup
               <textarea rows={4} value={settings.deliveryNote} maxLength={500} disabled={!canEdit} onChange={(event) => update("deliveryNote", event.target.value)} />
               <small>Used on Product, Contact and KEO Muse delivery guidance.</small>
               {field("deliveryNote") ? <small className="admin-settings-field-error">{field("deliveryNote")}</small> : null}
+            </label>
+            <label className="admin-editor-field">
+              <span>Business email</span>
+              <input type="email" value={settings.businessEmail} maxLength={254} disabled={!canEdit} onChange={(event) => update("businessEmail", event.target.value)} placeholder="business@keohairven.com" />
+              {field("businessEmail") ? <small className="admin-settings-field-error">{field("businessEmail")}</small> : null}
+            </label>
+            <label className="admin-editor-field">
+              <span>General contact email</span>
+              <input type="email" value={settings.generalEmail} maxLength={254} disabled={!canEdit} onChange={(event) => update("generalEmail", event.target.value)} placeholder="contact@keohairven.com" />
+              {field("generalEmail") ? <small className="admin-settings-field-error">{field("generalEmail")}</small> : null}
             </label>
             <label className="admin-editor-field">
               <span>Instagram URL (optional)</span>
